@@ -1,0 +1,13 @@
+{
+  "name": "regia",
+  "owner": {
+    "name": "ArmandoDale"
+  },
+  "plugins": [
+    {
+      "name": "regia",
+      "source": "./",
+      "description": "Claude Code plans and reviews; Gemini (through the Antigravity CLI) or Claude Sonnet write the code. A live side panel, delegation rules you can change at any time, and a local web view."
+    }
+  ]
+}

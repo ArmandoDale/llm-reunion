@@ -1,0 +1,352 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "config.schema.json",
+  "title": "Regia configuration",
+  "description": "Configuration file for the Regia Claude Code plugin (~/.regia/config.json).",
+  "type": "object",
+  "required": ["mode", "profiles", "engines", "policy"],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Optional JSON Schema reference used by editors and validation tools."
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1,
+      "examples": [1],
+      "description": "Configuration schema version number."
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["saver", "balanced", "max"],
+      "default": "balanced",
+      "description": "Active routing mode that selects the engine priority order and default reasoning effort."
+    },
+    "profiles": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "Named CLI accounts and clients referenced by engines, with exactly one profile marked as primary.",
+      "default": {
+        "main": {
+          "type": "claude-code",
+          "label": "Claude",
+          "configDir": null,
+          "primary": true
+        },
+        "antigravity": {
+          "type": "agy",
+          "label": "Antigravity",
+          "executable": null
+        }
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/profile"
+      }
+    },
+    "engines": {
+      "type": "array",
+      "description": "Available delegable model engines, each binding a model family to one configured profile.",
+      "default": [
+        {
+          "id": "hydrogen",
+          "profile": "antigravity",
+          "model": "hydrogen",
+          "cost": 1,
+          "quality": 2,
+          "quota": "Gemini Models"
+        },
+        {
+          "id": "neon",
+          "profile": "antigravity",
+          "model": "neon",
+          "cost": 2,
+          "quality": 4,
+          "quota": "Gemini Models"
+        },
+        {
+          "id": "sonnet-agy",
+          "profile": "antigravity",
+          "model": "sonnet",
+          "cost": 2,
+          "quality": 3,
+          "quota": "Claude and GPT models"
+        },
+        {
+          "id": "sonnet-claude",
+          "profile": "main",
+          "model": "claude-sonnet",
+          "cost": 3,
+          "quality": 4,
+          "quota": null
+        }
+      ],
+      "items": {
+        "$ref": "#/$defs/engine"
+      }
+    },
+    "roles": {
+      "type": "object",
+      "description": "Assigns which tool plans tasks and which engine executes delegated work.",
+      "default": {
+        "thinker": "session",
+        "executor": "auto"
+      },
+      "properties": {
+        "thinker": {
+          "type": "string",
+          "minLength": 1,
+          "default": "session",
+          "examples": ["session", "neon", "sonnet-claude"],
+          "description": "Who plans and reviews tasks: 'session' for the active Claude Code session, or a defined engine id."
+        },
+        "executor": {
+          "type": "string",
+          "minLength": 1,
+          "default": "auto",
+          "examples": ["auto", "neon", "sonnet-claude"],
+          "description": "Who runs delegated coding tasks: 'auto' to select by size and quota, or a fixed engine id."
+        }
+      }
+    },
+    "delegation": {
+      "type": "object",
+      "description": "Controls when Claude Code delegates tasks to external executor agents.",
+      "default": {
+        "mode": "automatic"
+      },
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["automatic", "ask-first", "on-request"],
+          "default": "automatic",
+          "description": "Determines whether Claude delegates automatically, asks before delegating, or delegates only when requested."
+        }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "required": ["quotaThreshold", "order"],
+      "description": "Automatic engine selection rules, quota floor, reasoning effort per mode, and review preference.",
+      "default": {
+        "quotaThreshold": 10,
+        "effort": {
+          "saver": "low",
+          "balanced": "medium",
+          "max": "high"
+        },
+        "order": {
+          "saver": {
+            "small": ["hydrogen", "sonnet-agy", "sonnet-claude"],
+            "medium": ["hydrogen", "neon", "sonnet-agy", "sonnet-claude"],
+            "large": ["neon", "sonnet-agy", "sonnet-claude"]
+          },
+          "balanced": {
+            "small": ["hydrogen", "neon", "sonnet-claude"],
+            "medium": ["neon", "sonnet-agy", "sonnet-claude"],
+            "large": ["neon", "sonnet-claude", "sonnet-agy"]
+          },
+          "max": {
+            "small": ["neon", "sonnet-claude", "hydrogen"],
+            "medium": ["neon", "sonnet-claude", "sonnet-agy"],
+            "large": ["neon", "sonnet-claude", "sonnet-agy"]
+          }
+        },
+        "review": "primary"
+      },
+      "properties": {
+        "quotaThreshold": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 10,
+          "examples": [10, 20],
+          "description": "Minimum remaining quota percentage (0 to 100) required before an engine is skipped."
+        },
+        "effort": {
+          "type": "object",
+          "description": "Default reasoning effort level passed to Antigravity models for each routing mode.",
+          "default": {
+            "saver": "low",
+            "balanced": "medium",
+            "max": "high"
+          },
+          "propertyNames": {
+            "enum": ["saver", "balanced", "max"]
+          },
+          "properties": {
+            "saver": {
+              "type": "string",
+              "enum": ["low", "medium", "high", "xhigh"],
+              "default": "low",
+              "description": "Default reasoning effort level used when mode is saver."
+            },
+            "balanced": {
+              "type": "string",
+              "enum": ["low", "medium", "high", "xhigh"],
+              "default": "medium",
+              "description": "Default reasoning effort level used when mode is balanced."
+            },
+            "max": {
+              "type": "string",
+              "enum": ["low", "medium", "high", "xhigh"],
+              "default": "high",
+              "description": "Default reasoning effort level used when mode is max."
+            }
+          },
+          "additionalProperties": false
+        },
+        "order": {
+          "type": "object",
+          "description": "Ordered engine fallback lists keyed by routing mode and task size.",
+          "propertyNames": {
+            "enum": ["saver", "balanced", "max"]
+          },
+          "properties": {
+            "saver": {
+              "$ref": "#/$defs/sizeOrder",
+              "description": "Engine fallback lists per task size when mode is saver."
+            },
+            "balanced": {
+              "$ref": "#/$defs/sizeOrder",
+              "description": "Engine fallback lists per task size when mode is balanced."
+            },
+            "max": {
+              "$ref": "#/$defs/sizeOrder",
+              "description": "Engine fallback lists per task size when mode is max."
+            }
+          },
+          "additionalProperties": false
+        },
+        "review": {
+          "type": "string",
+          "default": "primary",
+          "examples": ["primary"],
+          "description": "Specifies which profile performs review of delegated changes."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "profile": {
+      "type": "object",
+      "required": ["type"],
+      "description": "A CLI client profile representing either a Claude Code account or an Antigravity installation.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["claude-code", "agy"],
+          "description": "Client type for this profile: claude-code for Claude Code or agy for Antigravity."
+        },
+        "label": {
+          "type": "string",
+          "examples": ["Claude", "Antigravity"],
+          "description": "Display name shown for this profile in the Regia interface."
+        },
+        "primary": {
+          "type": "boolean",
+          "default": false,
+          "description": "Marks this profile as the single primary profile; exactly one profile must set this to true."
+        },
+        "configDir": {
+          "type": ["string", "null"],
+          "default": null,
+          "examples": [null, "C:\\Users\\you\\.claude-second", "/home/you/.claude-second"],
+          "description": "Absolute CLAUDE_CONFIG_DIR folder for a secondary claude-code account, or null for the default account."
+        },
+        "executable": {
+          "type": ["string", "null"],
+          "default": null,
+          "examples": [null, "agy"],
+          "description": "Custom executable name or absolute path for an agy profile, or null to auto-detect agy."
+        }
+      }
+    },
+    "engine": {
+      "type": "object",
+      "required": ["id", "profile", "model"],
+      "description": "A configured executor engine combining a unique id, a profile, and a compatible model family.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "examples": ["hydrogen", "neon", "sonnet-claude"],
+          "description": "Unique identifier referenced by roles and policy.order."
+        },
+        "profile": {
+          "type": "string",
+          "minLength": 1,
+          "examples": ["antigravity", "main"],
+          "description": "Key of a profile in profiles whose client type is compatible with the selected model."
+        },
+        "model": {
+          "type": "string",
+          "enum": [
+            "hydrogen",
+            "neon",
+            "carbon",
+            "orchestrator",
+            "opus",
+            "sonnet",
+            "claude-sonnet",
+            "claude-opus",
+            "claude-haiku"
+          ],
+          "description": "Model family key from Regia's built-in FAMILIES registry."
+        },
+        "cost": {
+          "type": "number",
+          "minimum": 0,
+          "examples": [1, 2, 3],
+          "description": "Relative cost score of the engine shown in the configuration UI."
+        },
+        "quality": {
+          "type": "number",
+          "minimum": 0,
+          "examples": [2, 3, 4],
+          "description": "Relative quality score of the engine shown in the configuration UI."
+        },
+        "quota": {
+          "type": ["string", "null"],
+          "default": null,
+          "examples": ["Gemini Models", "Claude and GPT models", null],
+          "description": "Quota group name returned by /usage to check remaining capacity, or null if quota is not tracked."
+        }
+      }
+    },
+    "sizeOrder": {
+      "type": "object",
+      "description": "Ordered arrays of engine ids for each task size.",
+      "propertyNames": {
+        "enum": ["small", "medium", "large"]
+      },
+      "properties": {
+        "small": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Ordered engine ids tried for small tasks."
+        },
+        "medium": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Ordered engine ids tried for medium tasks."
+        },
+        "large": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Ordered engine ids tried for large tasks."
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

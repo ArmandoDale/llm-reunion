@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Regia · Claude and its agents</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="header">
+    <h1>REGIA</h1>
+    <a href="/config.html" style="color:var(--light-gray);text-decoration:none;border:2px solid var(--slate);padding:2px 8px;font-size:18px;">Configuration</a>
+    <div class="counters">
+      <span><b id="n-active">0</b> working</span>
+      <span><b id="n-delegations">0</b> delegations today</span>
+      <span><b id="n-tokens">0</b> tokens today</span>
+    </div>
+    <div class="connection"><span id="led" class="led"></span><span id="conn-status">connecting…</span></div>
+    <div id="clock" class="clock">--:--:--</div>
+  </header>
+
+  <section class="stage">
+    <canvas id="scene" width="480" height="200" aria-label="Scene: Claude, you, and the agents at work"></canvas>
+  </section>
+
+  <main class="grid">
+    <aside class="column">
+      <section class="panel">
+        <h2>Team</h2>
+        <div id="team"></div>
+      </section>
+      <section class="panel">
+        <h2>Antigravity Limits</h2>
+        <div id="limits"><p class="empty">loading…</p></div>
+      </section>
+    </aside>
+
+    <section class="panel conversation">
+      <div class="bar">
+        <h2>Conversation</h2>
+        <label><input type="checkbox" id="f-steps" checked> agent steps</label>
+        <label><input type="checkbox" id="f-claude" checked> Claude tools</label>
+        <label><input type="checkbox" id="f-follow" checked> follow bottom</label>
+      </div>
+      <div id="chat" class="chat"></div>
+    </section>
+
+    <aside class="panel detail">
+      <div class="tabs">
+        <button class="tab active" data-tab="detail">Detail</button>
+        <button class="tab" data-tab="log">Log</button>
+      </div>
+      <div id="view-detail" class="view"><p class="empty">Click an agent or message to inspect everything it did.</p></div>
+      <div id="view-log" class="view hidden"></div>
+    </aside>
+  </main>
+
+  <script src="/pixelfont.js"></script>
+  <script src="/scene.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

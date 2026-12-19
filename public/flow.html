@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regia — how the LLMs work</title>
+<style>
+  @font-face { font-family: 'VT323'; src: url('/fonts/VT323-Regular.ttf') format('truetype'); }
+  @font-face { font-family: 'PressStart'; src: url('/fonts/PressStart2P-Regular.ttf') format('truetype'); }
+  :root {
+    --bg: #1a1c2c; --card: #262b44; --border: #3b4466; --text: #f4f4f4; --muted: #94b0c2;
+    --claude: #ef7d57; --hydrogen: #41a6f6; --neon: #b55af0; --work: #ffcd75; --ok: #a7f070; --ko: #ef4f5f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 22px/1.25 'VT323', monospace; }
+  main { max-width: 1100px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font: 18px/1.6 'PressStart', monospace; color: var(--claude); margin: 0 0 6px; }
+  h2 { font: 12px/1.6 'PressStart', monospace; color: var(--work); margin: 40px 0 14px; }
+  p.sub { color: var(--muted); margin: 0 0 8px; }
+  code { color: var(--work); }
+
+  /* Diagram */
+  .flow { display: flex; flex-direction: column; align-items: center; gap: 0; }
+  .node { background: var(--card); border: 3px solid var(--border); padding: 10px 16px; text-align: center;
+          min-width: 300px; max-width: 520px; box-shadow: 4px 4px 0 #0008; }
+  .node b { display: block; font: 11px/1.7 'PressStart', monospace; margin-bottom: 4px; }
+  .node small { color: var(--muted); font-size: 19px; display: block; }
+  .you { border-color: var(--ok); } .you b { color: var(--ok); }
+  .claude { border-color: var(--claude); } .claude b { color: var(--claude); }
+  .choice { border-style: dashed; border-color: var(--work); } .choice b { color: var(--work); }
+  .arrow { width: 3px; height: 26px; background: var(--muted); position: relative; }
+  .arrow::after { content: ''; position: absolute; left: -6px; bottom: -2px; border: 7px solid transparent;
+                  border-top-color: var(--muted); border-bottom: 0; }
+
+  .branches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; width: 100%; margin-top: 4px; }
+  .branch { display: flex; flex-direction: column; align-items: center; }
+  .branch .cond { font-size: 18px; color: var(--work); text-align: center; min-height: 46px; padding: 0 4px; }
+  .branch .node { min-width: 0; width: 100%; }
+  .hyd { border-color: var(--hydrogen); } .hyd b { color: var(--hydrogen); }
+  .neo { border-color: var(--neon); } .neo b { color: var(--neon); }
+  .alt { border-color: var(--work); } .alt b { color: var(--work); }
+  .self { border-color: var(--claude); } .self b { color: var(--claude); }
+  .collector { width: 75%; height: 3px; background: var(--muted); margin-top: 14px; }
+
+  .outcomes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; width: 100%; }
+  .outcome { background: var(--card); border: 3px solid var(--border); padding: 8px 10px; }
+  .outcome b { font: 10px/1.7 'PressStart', monospace; display: block; margin-bottom: 4px; }
+  .outcome.green b { color: var(--ok); } .outcome.yellow b { color: var(--work); }
+  .outcome.red b { color: var(--ko); } .outcome.blue b { color: var(--hydrogen); }
+  .outcome small { color: var(--muted); font-size: 18px; display: block; margin-top: 4px; }
+
+  .face { white-space: pre; font-size: 18px; line-height: 1; margin: 4px auto 6px; display: inline-block; text-align: left; }
+
+  table { width: 100%; border-collapse: collapse; background: var(--card); }
+  th, td { border: 2px solid var(--border); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { font: 10px/1.7 'PressStart', monospace; color: var(--work); }
+  td.n { white-space: nowrap; }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .box { background: var(--card); border: 3px solid var(--border); padding: 10px 14px; }
+  .box.auto { border-color: var(--ok); } .box.manual { border-color: var(--work); }
+  .box h3 { font: 10px/1.7 'PressStart', monospace; margin: 0 0 6px; }
+  .box.auto h3 { color: var(--ok); } .box.manual h3 { color: var(--work); }
+  .box ul { margin: 0; padding-left: 20px; }
+  .rules li { margin-bottom: 4px; }
+  @media (max-width: 800px) { .branches, .outcomes, .two { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>REGIA · who does the work</h1>
+  <p class="sub">How a request flows from you to Claude and from Claude to the other models.</p>
+
+  <h2>1 · Path of a request</h2>
+  <div class="flow">
+    <div class="node you"><b>YOU</b>type your request in the Claude Code CLI</div>
+    <div class="arrow"></div>
+
+    <div class="node claude"><b>CLAUDE · MAIN SESSION</b>
+      the model picked with <code>/model</code> (default profile <code>main</code>)<br>
+      <small>understands, designs, splits the work</small></div>
+    <div class="arrow"></div>
+
+    <div class="node choice"><b>DO IT MYSELF OR DELEGATE?</b>
+      questions, plans, decisions, small tweaks → Claude directly<br>
+      larger, well-defined code tasks → skill <code>regia:delegate</code></div>
+    <div class="arrow"></div>
+
+    <div class="node choice"><b>HOW MUCH QUOTA IS LEFT?</b>
+      Claude checks <code>/usage</code> from agy and its own account limits<br>
+      <small>the same numbers shown in the Quota section of the panel</small></div>
+    <div class="arrow"></div>
+
+    <div class="branches">
+      <div class="branch">
+        <div class="cond">small, clear task<br>Gemini quota ok</div>
+        <div class="node hyd"><span class="face"> .-^-.
+( ◉ ◉ )
+ `-o-'</span><b>HYDROGEN</b>Gemini via <code>agy</code><small>fast, ≈ Sonnet<br>Google quota</small></div>
+      </div>
+      <div class="branch">
+        <div class="cond">medium or tricky task<br>Gemini quota ok</div>
+        <div class="node neo"><span class="face"> .-^-.
+( ◉ ◉ )
+ `-o-'</span><b>NEON</b>Gemini via <code>agy</code>, effort high<small>deeper reasoning, ≈ Opus<br>Google quota</small></div>
+      </div>
+      <div class="branch">
+        <div class="cond">Gemini quota<br>below threshold</div>
+        <div class="node alt"><span class="face"> /^^^\
+( ◉ ◉ )
+ \_o_/</span><b>SONNET · AGY</b>Claude Sonnet via <code>agy</code><small>separate Google pool<br>or extra profiles in <code>config.json</code></small></div>
+      </div>
+      <div class="branch">
+        <div class="cond">everything exhausted</div>
+        <div class="node self"><span class="face"> /^^^\
+( - - )
+ \_._/</span><b>CLAUDE ITSELF</b>handled by the <code>main</code> session<small>and tells you<br>main profile quota</small></div>
+      </div>
+    </div>
+    <div class="collector"></div>
+    <div class="arrow"></div>
+
+    <div class="node"><b style="color:var(--hydrogen)">THE AGENT WORKS</b>
+      in a separate copy of the repo (<code>git worktree</code>), with no secrets or private data<br>
+      <small>can read, edit files, and run tests · cannot commit, push, or delete<br>
+      every step goes into the Regia event log and shows up in the panel</small></div>
+    <div class="arrow"></div>
+
+    <div class="node claude"><b>REVIEW · ALWAYS MAIN CLAUDE</b>
+      reads the diff line by line, runs tests, checks that only expected files were touched</div>
+    <div class="arrow"></div>
+
+    <div class="outcomes">
+      <div class="outcome green"><b>LOOKS GOOD</b>commit, PR, merge<small>Claude, with attribution lines</small></div>
+      <div class="outcome yellow"><b>SMALL ISSUES</b>follow-up to the same agent<small><code>--continue</code>: remembers what it did</small></div>
+      <div class="outcome red"><b>WRONG</b>discard and redo with another<small><code>--redo --model neon</code> or the Redo button in the panel</small></div>
+      <div class="outcome blue"><b>BLOCKED</b>a command was denied<small><code>--allow</code> and restart, or Claude runs the command</small></div>
+    </div>
+  </div>
+
+  <h2>2 · Engines and their quotas</h2>
+  <table>
+    <tr><th>Engine</th><th>How it starts</th><th>Quota it uses</th><th>When</th></tr>
+    <tr><td class="n" style="color:var(--claude)">Main Claude</td><td>the session you use (<code>main</code>)</td><td>Claude: 5-hour and weekly</td><td>orchestration, plans, review, last fallback</td></tr>
+    <tr><td class="n" style="color:var(--hydrogen)">Hydrogen</td><td><code>agy -p</code> via <code>delegate.mjs</code></td><td>Gemini: 5-hour and weekly</td><td>small tasks</td></tr>
+    <tr><td class="n" style="color:var(--neon)">Neon</td><td><code>agy -p</code>, <code>--effort high</code></td><td>Gemini: 5-hour and weekly</td><td>medium tasks, reading a project, writing specs</td></tr>
+    <tr><td class="n" style="color:var(--work)">Sonnet / Opus via agy</td><td><code>--model sonnet</code> or <code>opus</code></td><td>Google "Claude and GPT": separate pool</td><td>fallback when Gemini quota is low</td></tr>
+    <tr><td class="n">Extra profiles</td><td>configured in <code>~/.regia/config.json</code></td><td>each profile's own quota</td><td>optional: add more Claude or agy profiles in <code>config.json</code></td></tr>
+    <tr><td class="n" style="color:var(--muted)">Local LLM (planned)</td><td>Ollama or LM Studio</td><td>none: runs locally</td><td>planned</td></tr>
+  </table>
+
+  <h2>3 · What is automatic and what is not</h2>
+  <div class="two">
+    <div class="box auto"><h3>AUTOMATIC</h3><ul>
+      <li>the Regia server starts at session start</li>
+      <li>every step of Claude and the agents is recorded in the log and panel</li>
+      <li>quotas refresh on their own (Claude every 30 s, agy every minute)</li>
+      <li>dangerous agent commands are denied (commit, push, deletions)</li>
+      <li>engine selection follows the order and quota threshold in <code>config.json</code></li>
+    </ul></div>
+    <div class="box manual"><h3>DECIDED BY CLAUDE, FOLLOWING regia:delegate</h3><ul>
+      <li>whether to delegate or do the work directly</li>
+      <li>how to size and scope the task</li>
+      <li>how to review the diff and what to do next</li>
+      <li>additional profiles and engine priorities can be customized in <code>config.json</code></li>
+    </ul></div>
+  </div>
+
+  <h2>4 · Fixed rules</h2>
+  <ul class="rules">
+    <li><b style="color:var(--ko)">Never excluded folders</b> (<code>~/.regia/local.json</code>) to any external agent: <code>delegate.mjs</code> refuses them.</li>
+    <li><b style="color:var(--ko)">Never private data or secrets</b> (production backups, credentials): agents work in a clean copy without them.</li>
+    <li>Official clients only (<code>agy</code>, <code>claude</code>), no permission shortcuts.</li>
+    <li>The main Claude session always has the final say on code.</li>
+  </ul>
+</main>
+</body>
+</html>

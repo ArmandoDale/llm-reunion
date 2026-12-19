@@ -1,0 +1,4 @@
+node_modules/
+*.bak.json
+TASK-*.md
+GLOSSARY-TRANSLATION.md

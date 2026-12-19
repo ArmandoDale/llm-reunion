@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "local.schema.json",
+  "title": "Regia local folder rules",
+  "description": "Local per-folder delegation rules for Regia (~/.regia/local.json).",
+  "type": "object",
+  "required": ["folders"],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Optional JSON Schema reference used by editors and validation tools."
+    },
+    "folders": {
+      "type": "array",
+      "default": [],
+      "description": "List of folder rules controlling whether Regia may delegate work inside specific directories.",
+      "examples": [
+        [
+          {
+            "path": "C:\\Work\\private-repo",
+            "delegable": false,
+            "note": "Client NDA repository"
+          }
+        ]
+      ],
+      "items": {
+        "type": "object",
+        "required": ["path"],
+        "description": "A single folder delegation rule; the most specific matching folder path takes precedence.",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "examples": ["C:\\Work\\private-repo", "/home/you/work/private-repo"],
+            "description": "Non-empty folder path to which this delegation rule applies."
+          },
+          "delegable": {
+            "type": "boolean",
+            "default": false,
+            "description": "Whether delegation is allowed inside this folder; omitting it excludes the folder."
+          },
+          "note": {
+            "type": "string",
+            "examples": ["Client NDA repository"],
+            "description": "Optional explanation shown when delegation is refused for this folder."
+          }
+        }
+      }
+    }
+  }
+}

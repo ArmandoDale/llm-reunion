@@ -1,0 +1,64 @@
+{
+  "$schema": "../config.schema.json",
+  "version": 1,
+  "mode": "balanced",
+  "profiles": {
+    "main": {
+      "type": "claude-code",
+      "label": "Claude",
+      "configDir": null,
+      "primary": true
+    }
+  },
+  "engines": [
+    {
+      "id": "haiku-claude",
+      "profile": "main",
+      "model": "claude-haiku",
+      "cost": 1,
+      "quality": 2,
+      "quota": null
+    },
+    {
+      "id": "sonnet-claude",
+      "profile": "main",
+      "model": "claude-sonnet",
+      "cost": 3,
+      "quality": 4,
+      "quota": null
+    }
+  ],
+  "roles": {
+    "thinker": "session",
+    "executor": "auto"
+  },
+  "delegation": {
+    "mode": "automatic"
+  },
+  "policy": {
+    "quotaThreshold": 10,
+    "effort": {
+      "saver": "low",
+      "balanced": "medium",
+      "max": "high"
+    },
+    "order": {
+      "saver": {
+        "small": ["haiku-claude", "sonnet-claude"],
+        "medium": ["haiku-claude", "sonnet-claude"],
+        "large": ["sonnet-claude", "haiku-claude"]
+      },
+      "balanced": {
+        "small": ["haiku-claude", "sonnet-claude"],
+        "medium": ["sonnet-claude", "haiku-claude"],
+        "large": ["sonnet-claude", "haiku-claude"]
+      },
+      "max": {
+        "small": ["sonnet-claude", "haiku-claude"],
+        "medium": ["sonnet-claude", "haiku-claude"],
+        "large": ["sonnet-claude", "haiku-claude"]
+      }
+    },
+    "review": "primary"
+  }
+}

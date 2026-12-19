@@ -1,0 +1,99 @@
+{
+  "$schema": "../config.schema.json",
+  "version": 1,
+  "mode": "balanced",
+  "profiles": {
+    "main": {
+      "type": "claude-code",
+      "label": "Claude",
+      "configDir": null,
+      "primary": true
+    },
+    "second": {
+      "type": "claude-code",
+      "label": "Claude (second)",
+      "configDir": "~/.claude-second",
+      "primary": false
+    },
+    "antigravity": {
+      "type": "agy",
+      "label": "Antigravity",
+      "executable": null
+    }
+  },
+  "engines": [
+    {
+      "id": "hydrogen",
+      "profile": "antigravity",
+      "model": "hydrogen",
+      "cost": 1,
+      "quality": 2,
+      "quota": "Gemini Models"
+    },
+    {
+      "id": "neon",
+      "profile": "antigravity",
+      "model": "neon",
+      "cost": 2,
+      "quality": 4,
+      "quota": "Gemini Models"
+    },
+    {
+      "id": "sonnet-agy",
+      "profile": "antigravity",
+      "model": "sonnet",
+      "cost": 2,
+      "quality": 3,
+      "quota": "Claude and GPT models"
+    },
+    {
+      "id": "sonnet-claude",
+      "profile": "main",
+      "model": "claude-sonnet",
+      "cost": 3,
+      "quality": 4,
+      "quota": null
+    },
+    {
+      "id": "sonnet-second",
+      "profile": "second",
+      "model": "claude-sonnet",
+      "cost": 3,
+      "quality": 4,
+      "quota": null
+    }
+  ],
+  "roles": {
+    "thinker": "session",
+    "executor": "auto"
+  },
+  "delegation": {
+    "mode": "automatic"
+  },
+  "policy": {
+    "quotaThreshold": 10,
+    "effort": {
+      "saver": "low",
+      "balanced": "medium",
+      "max": "high"
+    },
+    "order": {
+      "saver": {
+        "small": ["hydrogen", "sonnet-agy", "sonnet-claude", "sonnet-second"],
+        "medium": ["hydrogen", "neon", "sonnet-agy", "sonnet-claude", "sonnet-second"],
+        "large": ["neon", "sonnet-agy", "sonnet-claude", "sonnet-second"]
+      },
+      "balanced": {
+        "small": ["hydrogen", "neon", "sonnet-claude", "sonnet-second"],
+        "medium": ["neon", "sonnet-agy", "sonnet-claude", "sonnet-second"],
+        "large": ["neon", "sonnet-claude", "sonnet-agy", "sonnet-second"]
+      },
+      "max": {
+        "small": ["neon", "sonnet-claude", "hydrogen", "sonnet-second"],
+        "medium": ["neon", "sonnet-claude", "sonnet-agy", "sonnet-second"],
+        "large": ["neon", "sonnet-claude", "sonnet-agy", "sonnet-second"]
+      }
+    },
+    "review": "primary"
+  }
+}
