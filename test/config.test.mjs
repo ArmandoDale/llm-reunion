@@ -17,32 +17,32 @@ describe('readConfig', () => {
     assert.doesNotMatch(JSON.stringify(DEFAULT_CONFIG), /[A-Za-z]:\\\\|\/Users\/|\/home\//);
   });
   it('uses default values when the configured file does not exist', () => {
-    const prev = process.env.REGIA_CONFIG;
-    process.env.REGIA_CONFIG = path.join(os.tmpdir(), `regia-missing-${Date.now()}.json`);
+    const prev = process.env.LLM_REUNION_CONFIG;
+    process.env.LLM_REUNION_CONFIG = path.join(os.tmpdir(), `llm-reunion-missing-${Date.now()}.json`);
     try {
       const cfg = readConfig();
       assert.deepEqual(cfg, DEFAULT_CONFIG);
     } finally {
-      if (prev === undefined) delete process.env.REGIA_CONFIG;
-      else process.env.REGIA_CONFIG = prev;
+      if (prev === undefined) delete process.env.LLM_REUNION_CONFIG;
+      else process.env.LLM_REUNION_CONFIG = prev;
     }
   });
 
-  it('reads from REGIA_CONFIG when the file exists', () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'regia-cfg-'));
+  it('reads from LLM_REUNION_CONFIG when the file exists', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'llm-reunion-cfg-'));
     const file = path.join(dir, 'custom.json');
     const custom = clone();
     custom.mode = 'saver';
     fs.writeFileSync(file, JSON.stringify(custom), 'utf8');
 
-    const prev = process.env.REGIA_CONFIG;
-    process.env.REGIA_CONFIG = file;
+    const prev = process.env.LLM_REUNION_CONFIG;
+    process.env.LLM_REUNION_CONFIG = file;
     try {
       const cfg = readConfig();
       assert.equal(cfg.mode, 'saver');
     } finally {
-      if (prev === undefined) delete process.env.REGIA_CONFIG;
-      else process.env.REGIA_CONFIG = prev;
+      if (prev === undefined) delete process.env.LLM_REUNION_CONFIG;
+      else process.env.LLM_REUNION_CONFIG = prev;
       fs.rmSync(dir, { recursive: true, force: true });
     }
   });

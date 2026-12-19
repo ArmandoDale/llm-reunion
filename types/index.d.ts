@@ -27,7 +27,7 @@ export type OtherSessionView = {
   delegations: number
 }
 
-/** Active delegation rules, from GET /rules on the Regia server. */
+/** Active delegation rules, from GET /rules on the LLM Reunion server. */
 export type RulesView = {
   thinker: string
   executor: string
@@ -70,7 +70,7 @@ export type UiState = {
 
 declare module 'claude-code' {
   interface PluginState {
-    regia: {
+    'llm-reunion': {
       view: Shaped<View>
       ui: Shaped<UiState>
     }

@@ -1,4 +1,4 @@
-// Regia: local server that collects events and displays them in the pixel art page.
+// LLM Reunion: local server that collects events and displays them in the pixel art page.
 // Listens on 127.0.0.1 only. Start: node server.mjs  ->  http://127.0.0.1:47900
 import http from 'node:http';
 import fs from 'node:fs';
@@ -147,7 +147,7 @@ const server = http.createServer(async (req, res) => {
   // Writes come from hooks (no Origin) or from the local configuration page.
   if (!originAllowed(req.method, u.pathname, req.headers.origin, PORT)) { res.writeHead(403); res.end('origin not allowed'); return; }
   try {
-    if (req.method === 'GET' && u.pathname === '/ping') { res.end('regia'); return; }
+    if (req.method === 'GET' && u.pathname === '/ping') { res.end('llm-reunion'); return; }
 
     if (req.method === 'POST' && u.pathname === '/claude') {
       const p = JSON.parse((await readBody(req)) || '{}');
@@ -250,7 +250,7 @@ const server = http.createServer(async (req, res) => {
         json(res, 400, { errors: result.errors });
         return;
       }
-      write({ source: 'regia', type: 'rules', ...result.roles });
+      write({ source: 'llm-reunion', type: 'rules', ...result.roles });
       json(res, 200, result);
       return;
     }
@@ -283,16 +283,16 @@ const server = http.createServer(async (req, res) => {
   } catch (e) {
     if (!res.headersSent) json(res, 500, { error: String(e.message || e) });
     else res.end();
-    write({ source: 'regia', type: 'error', text: truncate(String(e.stack || e), 2000) });
+    write({ source: 'llm-reunion', type: 'error', text: truncate(String(e.stack || e), 2000) });
   }
 });
 
 server.on('error', (e) => {
-  if (e.code === 'EADDRINUSE') { console.log(`[regia] port ${PORT} is already in use: Regia is already running.`); process.exit(0); }
+  if (e.code === 'EADDRINUSE') { console.log(`[llm-reunion] port ${PORT} is already in use: LLM Reunion is already running.`); process.exit(0); }
   throw e;
 });
 
 server.listen(PORT, '127.0.0.1', () => {
-  console.log(`[regia] listening on http://127.0.0.1:${PORT}`);
-  write({ source: 'regia', type: 'started', pid: process.pid });
+  console.log(`[llm-reunion] listening on http://127.0.0.1:${PORT}`);
+  write({ source: 'llm-reunion', type: 'started', pid: process.pid });
 });

@@ -1,24 +1,24 @@
 # Configuration Reference
 
-Regia keeps user configuration outside the plugin folder so plugin updates do not overwrite your settings.
+LLM Reunion keeps user configuration outside the plugin folder so plugin updates do not overwrite your settings.
 
 Ready-made configuration templates will be available in [`presets/`](../presets/), and the JSON schema in [`config.schema.json`](../config.schema.json) (both are currently being added).
 
 ## File locations and environment variables
 
-By default, Regia stores all user data in `~/.regia/`:
+By default, LLM Reunion stores all user data in `~/.llm-reunion/`:
 
 | Path | Purpose | Override |
 |---|---|---|
-| `~/.regia/` | Data directory | `REGIA_HOME` |
-| `~/.regia/config.json` | Profiles, engines, roles, delegation mode, policy | `REGIA_CONFIG` (or `REGIA_HOME`) |
-| `~/.regia/config.bak.json` | Automatic backup written before server saves `config.json` | Derived from `config.json` path |
-| `~/.regia/local.json` | Per-machine folder delegation rules | `REGIA_LOCAL` (or `REGIA_HOME`) |
-| `~/.regia/events.jsonl` | Shared event log | `REGIA_HOME` |
+| `~/.llm-reunion/` | Data directory | `LLM_REUNION_HOME` |
+| `~/.llm-reunion/config.json` | Profiles, engines, roles, delegation mode, policy | `LLM_REUNION_CONFIG` (or `LLM_REUNION_HOME`) |
+| `~/.llm-reunion/config.bak.json` | Automatic backup written before server saves `config.json` | Derived from `config.json` path |
+| `~/.llm-reunion/local.json` | Per-machine folder delegation rules | `LLM_REUNION_LOCAL` (or `LLM_REUNION_HOME`) |
+| `~/.llm-reunion/events.jsonl` | Shared event log | `LLM_REUNION_HOME` |
 
-`REGIA_PORT` changes the port used by `server.mjs`, `start.mjs`, and `delegate.mjs` (default `47900`). Note that `hooks/hooks.json`, `hooks/register.tsx`, and `.claude-plugin/plugin.json` target `127.0.0.1:47900`, so keep the default port unless you update those files as well.
+`LLM_REUNION_PORT` changes the port used by `server.mjs`, `start.mjs`, and `delegate.mjs` (default `47900`). Note that `hooks/hooks.json`, `hooks/register.tsx`, and `.claude-plugin/plugin.json` target `127.0.0.1:47900`, so keep the default port unless you update those files as well.
 
-If `config.json` does not exist, Regia uses `DEFAULT_CONFIG` from `lib/config.mjs`. If `local.json` does not exist, all folders are delegable.
+If `config.json` does not exist, LLM Reunion uses `DEFAULT_CONFIG` from `lib/config.mjs`. If `local.json` does not exist, all folders are delegable.
 
 ## `config.json` keys
 
@@ -42,7 +42,7 @@ If `config.json` does not exist, Regia uses `DEFAULT_CONFIG` from `lib/config.mj
 | `label` | string | Any string | `"Claude"` / `"Antigravity"` | Display label shown in the panel (`thinks`, `runs`) and `GET /rules`. |
 | `primary` | boolean | `true` / `false` (optional) | `true` on `main` | Marks the primary profile. Exactly one profile must have `primary: true`. Its `label` is shown when `roles.thinker` is `"session"`, and it is the default `--profile` for Claude engines. |
 | `configDir` | string \| `null` | Directory path or `null` (`claude-code` only) | `null` | Passed as `CLAUDE_CONFIG_DIR` when spawning `claude -p`, letting you use a second Claude account. Must exist as a directory before use. |
-| `executable` | string \| `null` | Executable path or name, or `null` (`agy` only) | `null` | Overrides the `agy` binary path for this profile. When `null` or empty, Regia uses `%LOCALAPPDATA%\agy\bin\agy.exe` on Windows if present, otherwise `agy` from `PATH`. |
+| `executable` | string \| `null` | Executable path or name, or `null` (`agy` only) | `null` | Overrides the `agy` binary path for this profile. When `null` or empty, LLM Reunion uses `%LOCALAPPDATA%\agy\bin\agy.exe` on Windows if present, otherwise `agy` from `PATH`. |
 
 ### `engines[]`
 
@@ -101,11 +101,11 @@ Built-in model families (`FAMILIES` in `lib/config.mjs`):
 
 1. **Panel clicks**: click `thinks`, `runs`, or `delegation` in the [side panel](panel.md#rules-row) to cycle `roles.thinker`, `roles.executor`, or `delegation.mode`. Each click sends `PUT /rules`, validates and saves `config.json` (with a `config.bak.json` backup), and updates the system prompt on the next turn.
 2. **Web page (`http://127.0.0.1:47900/config.html`)**: edit `mode`, `profiles`, `engines`, and `policy` in the browser, check the live engine preview (`GET /config/choice`), and click **Save configuration** (`PUT /config`). `config.html` does not edit `roles`, `delegation` or `local.json`; saving keeps them as they are.
-3. **Editing the JSON files directly**: edit `~/.regia/config.json` and `~/.regia/local.json` with any editor. `delegate.mjs` and the server read them fresh from disk; the panel refreshes `/rules` every 30 seconds.
+3. **Editing the JSON files directly**: edit `~/.llm-reunion/config.json` and `~/.llm-reunion/local.json` with any editor. `delegate.mjs` and the server read them fresh from disk; the panel refreshes `/rules` every 30 seconds.
 
 ## Recipes
 
-Each recipe below is a complete, valid file you can copy into `~/.regia/config.json` (or `~/.regia/local.json` where noted).
+Each recipe below is a complete, valid file you can copy into `~/.llm-reunion/config.json` (or `~/.llm-reunion/local.json` where noted).
 
 ### Only Claude
 
@@ -300,7 +300,7 @@ Use when you want Claude to propose the engine and reason and wait for your conf
 }
 ```
 
-### Never delegate a folder (`~/.regia/local.json`)
+### Never delegate a folder (`~/.llm-reunion/local.json`)
 
 Use to block delegation in confidential repositories so `delegate.mjs` refuses them with exit code 3.
 
@@ -312,7 +312,7 @@ Use to block delegation in confidential repositories so `delegate.mjs` refuses t
 }
 ```
 
-### Allow one subfolder inside an excluded folder (`~/.regia/local.json`)
+### Allow one subfolder inside an excluded folder (`~/.llm-reunion/local.json`)
 
 Use when an entire parent directory is excluded except one open-source or scratch project inside it.
 

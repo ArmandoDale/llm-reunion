@@ -33,10 +33,10 @@ function getUnusedPort() {
   });
 }
 
-function runDoctor(args, { regiaHome, regiaPort }) {
-  const env = { ...process.env, REGIA_HOME: regiaHome, REGIA_PORT: String(regiaPort) };
-  delete env.REGIA_CONFIG;
-  delete env.REGIA_LOCAL;
+function runDoctor(args, { reunionHome, reunionPort }) {
+  const env = { ...process.env, LLM_REUNION_HOME: reunionHome, LLM_REUNION_PORT: String(reunionPort) };
+  delete env.LLM_REUNION_CONFIG;
+  delete env.LLM_REUNION_LOCAL;
   try {
     const stdout = execFileSync(process.execPath, [DOCTOR, ...args], {
       encoding: 'utf8',
@@ -53,12 +53,12 @@ function runDoctor(args, { regiaHome, regiaPort }) {
   }
 }
 
-describe('doctor CLI (isolated REGIA_HOME and REGIA_PORT)', () => {
+describe('doctor CLI (isolated LLM_REUNION_HOME and LLM_REUNION_PORT)', () => {
   it('treats a missing config as ok and an unreachable server as warn', async () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'regia-doc-ok-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'llm-reunion-doc-ok-'));
     const port = await getUnusedPort();
     try {
-      const res = runDoctor(['--json'], { regiaHome: dir, regiaPort: port });
+      const res = runDoctor(['--json'], { reunionHome: dir, reunionPort: port });
       assert.equal(res.status, 0, `expected exit 0, got ${res.status}: ${res.stdout} ${res.stderr}`);
       const report = JSON.parse(res.stdout);
       assert.equal(report.ok, true);
@@ -81,11 +81,11 @@ describe('doctor CLI (isolated REGIA_HOME and REGIA_PORT)', () => {
   });
 
   it('reports fail and exit code 1 when config.json is broken JSON', async () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'regia-doc-bad-json-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'llm-reunion-doc-bad-json-'));
     const port = await getUnusedPort();
     fs.writeFileSync(path.join(dir, 'config.json'), '{ not valid json', 'utf8');
     try {
-      const res = runDoctor(['--json'], { regiaHome: dir, regiaPort: port });
+      const res = runDoctor(['--json'], { reunionHome: dir, reunionPort: port });
       assert.equal(res.status, 1);
       const report = JSON.parse(res.stdout);
       assert.equal(report.ok, false);
@@ -98,13 +98,13 @@ describe('doctor CLI (isolated REGIA_HOME and REGIA_PORT)', () => {
   });
 
   it('reports fail and exit code 1 when config.json fails validateConfig', async () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'regia-doc-bad-cfg-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'llm-reunion-doc-bad-cfg-'));
     const port = await getUnusedPort();
     const broken = structuredClone(DEFAULT_CONFIG);
     broken.mode = 'invalid-mode';
     fs.writeFileSync(path.join(dir, 'config.json'), JSON.stringify(broken), 'utf8');
     try {
-      const res = runDoctor(['--json'], { regiaHome: dir, regiaPort: port });
+      const res = runDoctor(['--json'], { reunionHome: dir, reunionPort: port });
       assert.equal(res.status, 1);
       const report = JSON.parse(res.stdout);
       assert.equal(report.ok, false);
@@ -117,7 +117,7 @@ describe('doctor CLI (isolated REGIA_HOME and REGIA_PORT)', () => {
   });
 
   it('--validate returns exit 0 on valid config/local files (ignoring $schema) and exit 1 on invalid ones', async () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'regia-doc-val-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'llm-reunion-doc-val-'));
     const port = await getUnusedPort();
     const validCfg = path.join(dir, 'valid-config.json');
     const invalidCfg = path.join(dir, 'invalid-config.json');
@@ -136,19 +136,19 @@ describe('doctor CLI (isolated REGIA_HOME and REGIA_PORT)', () => {
     }), 'utf8');
 
     try {
-      const r1 = runDoctor(['--validate', validCfg], { regiaHome: dir, regiaPort: port });
+      const r1 = runDoctor(['--validate', validCfg], { reunionHome: dir, reunionPort: port });
       assert.equal(r1.status, 0);
       assert.match(r1.stdout, /valid/);
 
-      const r2 = runDoctor(['--validate', invalidCfg], { regiaHome: dir, regiaPort: port });
+      const r2 = runDoctor(['--validate', invalidCfg], { reunionHome: dir, reunionPort: port });
       assert.equal(r2.status, 1);
       assert.match(r2.stdout, /invalid mode/i);
 
-      const r3 = runDoctor(['--validate', validLocal], { regiaHome: dir, regiaPort: port });
+      const r3 = runDoctor(['--validate', validLocal], { reunionHome: dir, reunionPort: port });
       assert.equal(r3.status, 0);
       assert.match(r3.stdout, /valid/);
 
-      const r4 = runDoctor(['--validate', invalidLocal], { regiaHome: dir, regiaPort: port });
+      const r4 = runDoctor(['--validate', invalidLocal], { reunionHome: dir, reunionPort: port });
       assert.equal(r4.status, 1);
       assert.match(r4.stdout, /missing path/i);
     } finally {
@@ -167,12 +167,12 @@ describe('doctor exported check functions', () => {
   });
 
   it('checkDataDir warns when folder does not exist and succeeds when writable', () => {
-    const missing = path.join(os.tmpdir(), `regia-missing-dir-${Date.now()}-${Math.random()}`);
+    const missing = path.join(os.tmpdir(), `llm-reunion-missing-dir-${Date.now()}-${Math.random()}`);
     const w = checkDataDir(missing);
     assert.equal(w.status, 'warn');
     assert.match(w.message, /first start/i);
 
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'regia-writable-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'llm-reunion-writable-'));
     try {
       assert.equal(checkDataDir(dir).status, 'ok');
     } finally {
@@ -180,9 +180,9 @@ describe('doctor exported check functions', () => {
     }
   });
 
-  it('checkServer returns ok when /ping answers regia', async () => {
+  it('checkServer returns ok when /ping answers llm-reunion', async () => {
     const srv = http.createServer((req, res) => {
-      if (req.url === '/ping') res.end('regia');
+      if (req.url === '/ping') res.end('llm-reunion');
       else { res.writeHead(404); res.end(); }
     });
     await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
@@ -215,14 +215,14 @@ describe('doctor exported check functions', () => {
 
   it('checkProfiles warns on missing claude-code configDir and gives CLAUDE_CONFIG_DIR fix', () => {
     const cfg = structuredClone(DEFAULT_CONFIG);
-    const missingDir = path.join(os.tmpdir(), `regia-no-claude-dir-${Date.now()}`);
+    const missingDir = path.join(os.tmpdir(), `llm-reunion-no-claude-dir-${Date.now()}`);
     cfg.profiles.second = { type: 'claude-code', label: 'Second', configDir: missingDir };
     const warn = checkProfiles(cfg);
     assert.equal(warn.status, 'warn');
     assert.match(warn.fix, /CLAUDE_CONFIG_DIR=/);
     assert.match(warn.fix, /\/login/);
 
-    const existingDir = fs.mkdtempSync(path.join(os.tmpdir(), 'regia-claude-dir-'));
+    const existingDir = fs.mkdtempSync(path.join(os.tmpdir(), 'llm-reunion-claude-dir-'));
     try {
       cfg.profiles.second.configDir = existingDir;
       assert.equal(checkProfiles(cfg).status, 'ok');

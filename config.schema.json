@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "config.schema.json",
-  "title": "Regia configuration",
-  "description": "Configuration file for the Regia Claude Code plugin (~/.regia/config.json).",
+  "title": "LLM Reunion configuration",
+  "description": "Configuration file for the LLM Reunion Claude Code plugin (~/.llm-reunion/config.json).",
   "type": "object",
   "required": ["mode", "profiles", "engines", "policy"],
   "properties": {
@@ -241,7 +241,7 @@
         "label": {
           "type": "string",
           "examples": ["Claude", "Antigravity"],
-          "description": "Display name shown for this profile in the Regia interface."
+          "description": "Display name shown for this profile in the LLM Reunion interface."
         },
         "primary": {
           "type": "boolean",
@@ -292,7 +292,7 @@
             "claude-opus",
             "claude-haiku"
           ],
-          "description": "Model family key from Regia's built-in FAMILIES registry."
+          "description": "Model family key from LLM Reunion's built-in FAMILIES registry."
         },
         "cost": {
           "type": "number",

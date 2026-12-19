@@ -1,6 +1,6 @@
-# How Regia Works
+# How LLM Reunion Works
 
-Regia runs entirely on your machine. A local HTTP server collects events from Claude Code and from `delegate.mjs`, serves the live views, and exposes the active delegation rules.
+LLM Reunion runs entirely on your machine. A local HTTP server collects events from Claude Code and from `delegate.mjs`, serves the live views, and exposes the active delegation rules.
 
 ## Architecture
 
@@ -10,8 +10,8 @@ flowchart LR
   CC["Claude Code"]
   Hooks["Hooks (hooks.json, start.mjs)"]
   Panel["Side panel (hooks/register.tsx)"]
-  Server["Regia server (127.0.0.1:47900)"]
-  Log["Event log (~/.regia/events.jsonl)"]
+  Server["LLM Reunion server (127.0.0.1:47900)"]
+  Log["Event log (~/.llm-reunion/events.jsonl)"]
   Web["Web page (public/)"]
   Rules["Rules (config.json, local.json)"]
   Del["delegate.mjs"]
@@ -53,36 +53,36 @@ flowchart LR
 
 You work in Claude Code as usual. Claude plans the work, writes task files, launches `delegate.mjs`, reviews the diff, runs tests, and commits.
 
-- **Reads and writes**: reads and writes files in your project folder; receives active Regia rules in its system prompt on every turn.
+- **Reads and writes**: reads and writes files in your project folder; receives active LLM Reunion rules in its system prompt on every turn.
 
 ### Hooks
 
-Claude Code calls Regia hooks on session and tool lifecycle events.
+Claude Code calls LLM Reunion hooks on session and tool lifecycle events.
 
 - **Implemented by**: `hooks/hooks.json` and `start.mjs`.
 - **What it does**: `SessionStart` runs `node start.mjs`, which writes a `SessionStart` event and starts `server.mjs` detached if `GET /ping` fails. All other hooks (`UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `PermissionRequest`, `Notification`, `SubagentStart`, `SubagentStop`, `PreCompact`, `PostCompact`, `Stop`, `StopFailure`, `SessionEnd`) send HTTP `POST` requests to `http://127.0.0.1:47900/claude` with a 2-second timeout.
 - **Reads**: hook JSON payloads from Claude Code.
-- **Writes**: `start.mjs` appends directly to `~/.regia/events.jsonl`; HTTP hooks post to the Regia server.
+- **Writes**: `start.mjs` appends directly to `~/.llm-reunion/events.jsonl`; HTTP hooks post to the LLM Reunion server.
 
-### Regia server
+### LLM Reunion server
 
 A local Node.js HTTP server bound only to `127.0.0.1` (default port `47900`).
 
 - **Implemented by**: `server.mjs`, `lib/events.mjs`, `lib/rules.mjs`, `lib/config.mjs`, `lib/server-config.mjs`.
 - **What it does**:
   - Accepts Claude Code hooks on `POST /claude`, converts them with `fromHook`, and appends them to the event log. On `Stop`, it also extracts Claude's last answer from the transcript when `last_assistant_message` is missing.
-  - Polls `~/.regia/events.jsonl` every 300 ms, assigns sequential `seq` numbers, keeps up to 50,000 events in memory, and broadcasts new events over Server-Sent Events (`/stream`).
+  - Polls `~/.llm-reunion/events.jsonl` every 300 ms, assigns sequential `seq` numbers, keeps up to 50,000 events in memory, and broadcasts new events over Server-Sent Events (`/stream`).
   - Serves `GET /ping`, `GET /info`, `GET /history`, `GET /usage`, `GET /config`, `PUT /config`, `GET /config/choice`, `GET /rules`, `PUT /rules`, and static files from `public/`.
   - Runs `agy -p /usage --print-timeout 30s` on demand (cached for 120 seconds, refreshed automatically when a delegation ends).
   - Enforces local-only `Host` (`127.0.0.1:<port>`, `localhost:<port>`) and `Origin` checks to block cross-origin writes and DNS rebinding.
-- **Reads**: `~/.regia/events.jsonl`, `config.json`, `local.json`, Claude session transcript (on `Stop`), and `public/` assets.
-- **Writes**: `~/.regia/events.jsonl`, `config.json` (atomically via a temp file, with a backup copy `config.bak.json`).
+- **Reads**: `~/.llm-reunion/events.jsonl`, `config.json`, `local.json`, Claude session transcript (on `Stop`), and `public/` assets.
+- **Writes**: `~/.llm-reunion/events.jsonl`, `config.json` (atomically via a temp file, with a backup copy `config.bak.json`).
 
 ### Event log
 
-A plain-text JSON Lines file shared by all Regia processes.
+A plain-text JSON Lines file shared by all LLM Reunion processes.
 
-- **Location**: `~/.regia/events.jsonl` (or `$REGIA_HOME/events.jsonl`).
+- **Location**: `~/.llm-reunion/events.jsonl` (or `$LLM_REUNION_HOME/events.jsonl`).
 - **Implemented by**: `lib/events.mjs`.
 - **What it does**: stores every Claude hook event, delegation lifecycle event (`task`, `start`, `step`, `text`, `answer`, `end`, `refused`, `stderr`, `stdout`, `raw`), and server event (`started`, `rules`, `error`), one JSON object per line with an ISO timestamp `t`. Nested strings longer than 20,000 characters are truncated.
 - **Reads**: `server.mjs` tails it continuously; `delegate.mjs` reads it for `--wait`, `--stop`, `--continue`, `--redo`, and agent numbering.
@@ -94,7 +94,7 @@ A live Claude Code UI pane beside the chat. See [Panel Reference](panel.md) for 
 
 - **Implemented by**: `hooks/register.tsx` (types in `types/index.d.ts`).
 - **What it does**:
-  - Registers the `/regia` command and opens the pane on `session.start`.
+  - Registers the `/llm-reunion` command and opens the pane on `session.start`.
   - Polls `/info` and `/history` every second, Claude usage every 30 seconds, `/rules` every 30 seconds, and `/usage` every 60 seconds.
   - Filters delegations to the current Claude Code session (including earlier IDs from before `/clear`) and summarizes other open sessions at the bottom.
   - Injects the active rules into Claude's system prompt via `prompt.compose` on every turn.
@@ -117,7 +117,7 @@ A browser UI at `http://127.0.0.1:47900` showing every session together, plus a 
 
 User configuration stored outside the plugin directory so updates keep your settings. See [Configuration Reference](configuration.md) for every key.
 
-- **Location**: `~/.regia/config.json` and `~/.regia/local.json` (overridable with `REGIA_HOME`, `REGIA_CONFIG`, `REGIA_LOCAL`).
+- **Location**: `~/.llm-reunion/config.json` and `~/.llm-reunion/local.json` (overridable with `LLM_REUNION_HOME`, `LLM_REUNION_CONFIG`, `LLM_REUNION_LOCAL`).
 - **Implemented by**: `lib/config.mjs`, `lib/rules.mjs`, `lib/server-config.mjs`.
 - **What it does**: defines profiles, engines, roles (`thinker`, `executor`), delegation mode, selection policy, and excluded or allowed folders.
 - **Reads**: `server.mjs` and `delegate.mjs`.
@@ -128,9 +128,9 @@ User configuration stored outside the plugin directory so updates keep your sett
 The command-line runner that executes one delegation from start to finish. See [Delegation Lifecycle](delegation.md) for the full sequence, options, and exit codes.
 
 - **Implemented by**: `delegate.mjs`, using `lib/config.mjs` and `lib/events.mjs`.
-- **What it does**: validates config and folder rules, chooses the engine, spawns `agy` or `claude -p` with restricted command permissions, translates its `stream-json` output into Regia events, collects `git diff --stat` and untracked files, and prints a short summary for Claude.
-- **Reads**: `config.json`, `local.json`, `~/.regia/events.jsonl`, `GET /usage`, task file or stdin, and git status in the project folder.
-- **Writes**: appends delegation events to `~/.regia/events.jsonl` and prints the summary (or JSON for `--choose`, `--background`, `--wait`) to stdout.
+- **What it does**: validates config and folder rules, chooses the engine, spawns `agy` or `claude -p` with restricted command permissions, translates its `stream-json` output into LLM Reunion events, collects `git diff --stat` and untracked files, and prints a short summary for Claude.
+- **Reads**: `config.json`, `local.json`, `~/.llm-reunion/events.jsonl`, `GET /usage`, task file or stdin, and git status in the project folder.
+- **Writes**: appends delegation events to `~/.llm-reunion/events.jsonl` and prints the summary (or JSON for `--choose`, `--background`, `--wait`) to stdout.
 
 ### External agents (`agy` and `claude -p`)
 

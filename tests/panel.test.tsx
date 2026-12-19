@@ -7,11 +7,11 @@ const MINE = 'my-session'
 const OTHER = 'other-session'
 
 const PANE = {
-  plugin: 'regia',
+  plugin: 'llm-reunion',
   component: 'Pane',
-  requestId: 'regia',
+  requestId: 'llm-reunion',
   props: {
-    title: 'Regia',
+    title: 'LLM Reunion',
     isFocused: false,
     bodyColumns: 70,
     placement: 'dock',
@@ -36,7 +36,7 @@ const RULES = {
 function eventLog(): string {
   const t = new Date().toISOString()
   const events = [
-    { source: 'claude', type: 'UserPromptSubmit', session: MINE, cwd: 'C:\\projects\\regia' },
+    { source: 'claude', type: 'UserPromptSubmit', session: MINE, cwd: 'C:\\projects\\llm-reunion' },
     { source: 'claude', type: 'PreToolUse', session: MINE, tool: 'Read', input: { file_path: 'C:\\x\\config.php' } },
     { source: 'claude', type: 'PreToolUse', session: OTHER, cwd: 'C:\\projects\\other', tool: 'Bash', input: { command: 'npm test' } },
     { source: 'delegate', type: 'task', id: 'd1', session: MINE, agent: 'Hydrogen-18', family: 'hydrogen', title: 'my finished task' },
@@ -71,7 +71,7 @@ function fakeServer(history: string) {
 
 test('shows own session and summarizes others', async ($, on) => {
   const history = eventLog()
-  on('command.register', () => ({ value: { command: 'regia' } }))
+  on('command.register', () => ({ value: { command: 'llm-reunion' } }))
   on('ui.open', () => ({ value: { isPlaced: true } }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('session.id', () => ({ value: MINE }))
@@ -79,7 +79,7 @@ test('shows own session and summarizes others', async ($, on) => {
   on('http.fetch', fakeServer(history))
   on('prompt.compose', () => ({ sections: [{ id: 'intro', text: 'base', scope: 'shared' }] }))
 
-  await $.session.start({ cwd: 'C:\\projects\\regia', surface: 'terminal', isInteractive: true })
+  await $.session.start({ cwd: 'C:\\projects\\llm-reunion', surface: 'terminal', isInteractive: true })
 
   for (const surface of ['terminal', 'desktop'] as const) {
     const ui = await $.ui.mount({ ...PANE, surface })
@@ -104,7 +104,7 @@ test('shows own session and summarizes others', async ($, on) => {
 })
 
 test('rules enter the system prompt', async ($, on) => {
-  on('command.register', () => ({ value: { command: 'regia' } }))
+  on('command.register', () => ({ value: { command: 'llm-reunion' } }))
   on('ui.open', () => ({ value: { isPlaced: true } }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('session.id', () => ({ value: MINE }))
@@ -122,7 +122,7 @@ test('rules enter the system prompt', async ($, on) => {
     outputStyle: null,
     traits: [],
   })
-  const rules = sections.find((x) => x.id === 'regia:rules')
+  const rules = sections.find((x) => x.id === 'llm-reunion:rules')
   expect(rules?.text).toContain('Mode: automatic')
   expect(rules?.text).toContain('EXCLUDED')
 })

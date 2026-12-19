@@ -1,4 +1,4 @@
-// Regia: state rebuilt from events, side panels, and live stream from the local server.
+// LLM Reunion: state rebuilt from events, side panels, and live stream from the local server.
 'use strict';
 (function () {
   const $ = (s) => document.querySelector(s);
@@ -214,7 +214,7 @@
       return;
     }
 
-    if (ev.source === 'regia' && ev.type === 'started') S.chat.push({ k: 'system', t, text: 'Regia started' });
+    if (ev.source === 'llm-reunion' && ev.type === 'started') S.chat.push({ k: 'system', t, text: 'LLM Reunion started' });
   }
 
   // ---- State for the pixel scene -----------------------------------------------------------------

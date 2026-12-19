@@ -8,8 +8,8 @@ This page traces one delegation from your prompt to the final commit, explains h
 sequenceDiagram
   actor User
   participant Claude as Claude Code
-  participant Panel as Regia panel
-  participant Server as Regia server
+  participant Panel as LLM Reunion panel
+  participant Server as LLM Reunion server
   participant Del as delegate.mjs
   participant Agent as External agent
   participant Proj as Project folder
@@ -108,7 +108,7 @@ Notes on `chooseEngine`:
 
 - `engineAvailable` returns `true` for all `claude-code` profiles. For `agy` profiles it checks that `profile.executable` (or the default `agy` binary) exists on disk or in `PATH`.
 - When `engine.quota` matches multiple rows (for example 5-hour and weekly limits), `chooseEngine` uses the lowest remaining percentage (`Math.min`) and compares it against `policy.quotaThreshold`.
-- If the Regia server is unreachable or `/usage` returns no rows for that group, `chooseEngine` assumes the engine is available so delegation still works offline or without quota data.
+- If the LLM Reunion server is unreachable or `/usage` returns no rows for that group, `chooseEngine` assumes the engine is available so delegation still works offline or without quota data.
 - `policy.effort[mode]` is applied only when `chooseEngine` runs (and `--effort` was not passed). When `roles.executor` is pinned to a specific engine, `delegate.mjs` uses that family's default effort (`medium` for effort-capable `agy` models) unless `--effort` is passed.
 
 ## `delegate.mjs` options
@@ -133,7 +133,7 @@ Run `node delegate.mjs --help` for the built-in summary.
 | `--continue <conversation_id>` | Resume a previous agent conversation to send corrections. Reuses agent name, model, folder, effort, and profile unless overridden. | None |
 | `--redo <id>` | Re-run a previous delegation's original task text with another `--model` (required with `--redo`). Ignores `--continue`. | None |
 | `--stop <id>` | Kill a running delegation's process tree and write a `CANCELLED` `end` event. | None |
-| `--wait <id>` | Poll `~/.regia/events.jsonl` every 5 seconds until the delegation ends, then print a JSON summary (`id`, `status`, `duration`, `diffstat`, `new_files`, `conversation_id`, `answer`). | None |
+| `--wait <id>` | Poll `~/.llm-reunion/events.jsonl` every 5 seconds until the delegation ends, then print a JSON summary (`id`, `status`, `duration`, `diffstat`, `new_files`, `conversation_id`, `answer`). | None |
 | `--background` | Spawn a detached `delegate.mjs` process, print `{"id":"..."}`, and exit immediately. | `false` |
 | `--session <id>` | Claude Code session ID stored on the event so the right panel displays it. | `CLAUDE_CODE_SESSION_ID` environment variable |
 | `--allow <regexes>` | Extra command regexes allowed for `agy` agents, separated by `;;` (for example `"dotnet test( .*)?;;make check"`). Ignored by `claude -p` engines. | None |

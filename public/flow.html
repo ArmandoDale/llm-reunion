@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Regia — how the LLMs work</title>
+<title>LLM Reunion — how the LLMs work</title>
 <style>
   @font-face { font-family: 'VT323'; src: url('/fonts/VT323-Regular.ttf') format('truetype'); }
   @font-face { font-family: 'PressStart'; src: url('/fonts/PressStart2P-Regular.ttf') format('truetype'); }
@@ -68,7 +68,7 @@
 </head>
 <body>
 <main>
-  <h1>REGIA · who does the work</h1>
+  <h1>LLM REUNION · who does the work</h1>
   <p class="sub">How a request flows from you to Claude and from Claude to the other models.</p>
 
   <h2>1 · Path of a request</h2>
@@ -83,7 +83,7 @@
 
     <div class="node choice"><b>DO IT MYSELF OR DELEGATE?</b>
       questions, plans, decisions, small tweaks → Claude directly<br>
-      larger, well-defined code tasks → skill <code>regia:delegate</code></div>
+      larger, well-defined code tasks → skill <code>llm-reunion:delegate</code></div>
     <div class="arrow"></div>
 
     <div class="node choice"><b>HOW MUCH QUOTA IS LEFT?</b>
@@ -123,7 +123,7 @@
     <div class="node"><b style="color:var(--hydrogen)">THE AGENT WORKS</b>
       in a separate copy of the repo (<code>git worktree</code>), with no secrets or private data<br>
       <small>can read, edit files, and run tests · cannot commit, push, or delete<br>
-      every step goes into the Regia event log and shows up in the panel</small></div>
+      every step goes into the LLM Reunion event log and shows up in the panel</small></div>
     <div class="arrow"></div>
 
     <div class="node claude"><b>REVIEW · ALWAYS MAIN CLAUDE</b>
@@ -145,20 +145,20 @@
     <tr><td class="n" style="color:var(--hydrogen)">Hydrogen</td><td><code>agy -p</code> via <code>delegate.mjs</code></td><td>Gemini: 5-hour and weekly</td><td>small tasks</td></tr>
     <tr><td class="n" style="color:var(--neon)">Neon</td><td><code>agy -p</code>, <code>--effort high</code></td><td>Gemini: 5-hour and weekly</td><td>medium tasks, reading a project, writing specs</td></tr>
     <tr><td class="n" style="color:var(--work)">Sonnet / Opus via agy</td><td><code>--model sonnet</code> or <code>opus</code></td><td>Google "Claude and GPT": separate pool</td><td>fallback when Gemini quota is low</td></tr>
-    <tr><td class="n">Extra profiles</td><td>configured in <code>~/.regia/config.json</code></td><td>each profile's own quota</td><td>optional: add more Claude or agy profiles in <code>config.json</code></td></tr>
+    <tr><td class="n">Extra profiles</td><td>configured in <code>~/.llm-reunion/config.json</code></td><td>each profile's own quota</td><td>optional: add more Claude or agy profiles in <code>config.json</code></td></tr>
     <tr><td class="n" style="color:var(--muted)">Local LLM (planned)</td><td>Ollama or LM Studio</td><td>none: runs locally</td><td>planned</td></tr>
   </table>
 
   <h2>3 · What is automatic and what is not</h2>
   <div class="two">
     <div class="box auto"><h3>AUTOMATIC</h3><ul>
-      <li>the Regia server starts at session start</li>
+      <li>the LLM Reunion server starts at session start</li>
       <li>every step of Claude and the agents is recorded in the log and panel</li>
       <li>quotas refresh on their own (Claude every 30 s, agy every minute)</li>
       <li>dangerous agent commands are denied (commit, push, deletions)</li>
       <li>engine selection follows the order and quota threshold in <code>config.json</code></li>
     </ul></div>
-    <div class="box manual"><h3>DECIDED BY CLAUDE, FOLLOWING regia:delegate</h3><ul>
+    <div class="box manual"><h3>DECIDED BY CLAUDE, FOLLOWING llm-reunion:delegate</h3><ul>
       <li>whether to delegate or do the work directly</li>
       <li>how to size and scope the task</li>
       <li>how to review the diff and what to do next</li>
@@ -168,7 +168,7 @@
 
   <h2>4 · Fixed rules</h2>
   <ul class="rules">
-    <li><b style="color:var(--ko)">Never excluded folders</b> (<code>~/.regia/local.json</code>) to any external agent: <code>delegate.mjs</code> refuses them.</li>
+    <li><b style="color:var(--ko)">Never excluded folders</b> (<code>~/.llm-reunion/local.json</code>) to any external agent: <code>delegate.mjs</code> refuses them.</li>
     <li><b style="color:var(--ko)">Never private data or secrets</b> (production backups, credentials): agents work in a clean copy without them.</li>
     <li>Official clients only (<code>agy</code>, <code>claude</code>), no permission shortcuts.</li>
     <li>The main Claude session always has the final say on code.</li>

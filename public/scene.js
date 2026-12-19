@@ -112,8 +112,8 @@
     }
     px(60, 12, 2, 26, '#566c86'); px(40, 24, 42, 2, '#566c86');
     // main sign
-    px(106, 10, 62, 18, '#1a1c2c'); px(107, 11, 60, 16, '#333c57');
-    F.centered(cx, 'REGIA', 137, 14, Math.floor(t / 900) % 6 ? '#ef7d57' : '#ffcd75', 2);
+    px(90, 10, 94, 18, '#1a1c2c'); px(91, 11, 92, 16, '#333c57');
+    F.centered(cx, 'LLM REUNION', 137, 14, Math.floor(t / 900) % 6 ? '#ef7d57' : '#ffcd75', 2);
     // agent room sign
     px(250, 14, 120, 14, '#1a1c2c'); px(251, 15, 118, 12, '#333c57');
     F.centered(cx, 'AGENT ROOM', 310, 19, '#73eff7');

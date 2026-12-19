@@ -1,9 +1,9 @@
 ---
 name: doctor
-description: Checks a Regia installation and fixes what it can. Runs doctor.mjs (Node version, data folder, config.json and local.json validity, local server, claude and agy clients, engine choice per task size, extra Claude profiles) and explains every warning. Use it when Regia does not work as expected, the panel is empty or says rules are not available, a delegation fails or is blocked, Gemini is never chosen, or after changing the configuration.
+description: Checks a LLM Reunion installation and fixes what it can. Runs doctor.mjs (Node version, data folder, config.json and local.json validity, local server, claude and agy clients, engine choice per task size, extra Claude profiles) and explains every warning. Use it when LLM Reunion does not work as expected, the panel is empty or says rules are not available, a delegation fails or is blocked, Gemini is never chosen, or after changing the configuration.
 ---
 
-# Regia doctor
+# LLM Reunion doctor
 
 ## Run
 
@@ -18,7 +18,7 @@ Each line is `✓` (fine), `!` (warning) or `✗` (failure), followed by `fix:` 
 
 ## Act
 
-- Fix every `✗` that you can fix inside the data folder (`~/.regia` or `$REGIA_HOME`): an invalid
+- Fix every `✗` that you can fix inside the data folder (`~/.llm-reunion` or `$LLM_REUNION_HOME`): an invalid
   `config.json` or `local.json` (keep a `.bak.json` copy before editing; `docs/configuration.md` has every key).
   Run the doctor again after each fix.
 - Things you must not do yourself, ask the user instead: installing software, signing in to an account,

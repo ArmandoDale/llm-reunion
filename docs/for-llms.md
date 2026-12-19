@@ -1,15 +1,15 @@
-# Regia Guide for AI Assistants
+# LLM Reunion Guide for AI Assistants
 
-Regia is a Claude Code plugin: Claude plans, writes tasks, reviews diffs, and commits, while external agents (`agy` for Gemini/Sonnet or `claude -p` for Claude) write code.
-A local HTTP server on `127.0.0.1:47900` collects hook and delegation events into `~/.regia/events.jsonl` and serves a live side panel and web UI.
-User settings live in `~/.regia/` outside the plugin folder so updates preserve them.
+LLM Reunion is a Claude Code plugin: Claude plans, writes tasks, reviews diffs, and commits, while external agents (`agy` for Gemini/Sonnet or `claude -p` for Claude) write code.
+A local HTTP server on `127.0.0.1:47900` collects hook and delegation events into `~/.llm-reunion/events.jsonl` and serves a live side panel and web UI.
+User settings live in `~/.llm-reunion/` outside the plugin folder so updates preserve them.
 
 ## File map
 
 Plugin folder (`ROOT`):
 - `.claude-plugin/plugin.json` — plugin manifest and version.
 - `hooks/hooks.json` — registers `./register.tsx`, `SessionStart` (`start.mjs`), and HTTP hooks to `http://127.0.0.1:47900/claude`.
-- `hooks/register.tsx` — side panel UI, `/regia` command, and `prompt.compose` rules injection.
+- `hooks/register.tsx` — side panel UI, `/llm-reunion` command, and `prompt.compose` rules injection.
 - `start.mjs` — `SessionStart` command hook; logs start and launches `server.mjs` detached if `/ping` fails.
 - `server.mjs` — local HTTP server (`127.0.0.1:47900`).
 - `delegate.mjs` — CLI that runs, monitors, waits for, continues, redoes, or stops delegations.
@@ -21,10 +21,10 @@ Plugin folder (`ROOT`):
 - `public/` — web UI (`index.html`, `app.js`, `scene.js`, `config.html`, `config.js`, `flow.html`).
 - `doctor.mjs` — diagnostic check script (being added).
 
-User data folder (`~/.regia/`, override with `REGIA_HOME`):
-- `config.json` (`REGIA_CONFIG`) — profiles, engines, roles, delegation mode, policy.
+User data folder (`~/.llm-reunion/`, override with `LLM_REUNION_HOME`):
+- `config.json` (`LLM_REUNION_CONFIG`) — profiles, engines, roles, delegation mode, policy.
 - `config.bak.json` — automatic backup written before server saves `config.json`.
-- `local.json` (`REGIA_LOCAL`) — per-machine folder exclusion/inclusion rules (`{ "folders": [...] }`).
+- `local.json` (`LLM_REUNION_LOCAL`) — per-machine folder exclusion/inclusion rules (`{ "folders": [...] }`).
 - `events.jsonl` — append-only JSONL event log (plain text; strings truncated at 20,000 chars).
 
 ## Commands in order
@@ -33,15 +33,15 @@ User data folder (`~/.regia/`, override with `REGIA_HOME`):
 
 Run in Claude Code:
 ```text
-/plugin marketplace add ArmandoDale/regia
-/plugin install regia@regia
+/plugin marketplace add ArmandoDale/llm-reunion
+/plugin install llm-reunion@llm-reunion
 ```
-Restart Claude Code. `start.mjs` starts `server.mjs` automatically and opens the side panel (or run `/regia`).
+Restart Claude Code. `start.mjs` starts `server.mjs` automatically and opens the side panel (or run `/llm-reunion`).
 
 ### 2. Configure
 
-Run the `regia:setup` skill to guide the user through profiles, engines, delegation mode, and excluded folders.
-Alternatively, edit `~/.regia/config.json` and `~/.regia/local.json`, use `http://127.0.0.1:47900/config.html` (for `mode`, `profiles`, `engines`, `policy`), or click `thinks` / `runs` / `delegation` in the panel.
+Run the `llm-reunion:setup` skill to guide the user through profiles, engines, delegation mode, and excluded folders.
+Alternatively, edit `~/.llm-reunion/config.json` and `~/.llm-reunion/local.json`, use `http://127.0.0.1:47900/config.html` (for `mode`, `profiles`, `engines`, `policy`), or click `thinks` / `runs` / `delegation` in the panel.
 
 ### 3. Check
 
@@ -74,7 +74,7 @@ node delegate.mjs --choose --size medium
 
 ## Mandatory rules for assistants
 
-- Never delegate a folder excluded in `~/.regia/local.json` (or when `GET /rules?folder=...` returns `folder.delegable: false`).
+- Never delegate a folder excluded in `~/.llm-reunion/local.json` (or when `GET /rules?folder=...` returns `folder.delegable: false`).
 - Never bypass folder exclusions by copying files elsewhere, pasting excluded code or data into a task prompt, or passing a different `--folder`.
 - Use only the official clients (`agy`, `claude`).
 - Never pass `--dangerously-skip-permissions`.
@@ -83,13 +83,13 @@ node delegate.mjs --choose --size medium
 
 ## Reading the event log
 
-`~/.regia/events.jsonl` has one JSON object per line. Common fields:
+`~/.llm-reunion/events.jsonl` has one JSON object per line. Common fields:
 - `t`: ISO-8601 timestamp.
-- `source`: `"claude"`, `"delegate"`, or `"regia"`.
+- `source`: `"claude"`, `"delegate"`, or `"llm-reunion"`.
 - `type`:
   - `claude`: hook names (`SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `PermissionRequest`, `Notification`, `SubagentStart`, `SubagentStop`, `PreCompact`, `PostCompact`, `Stop`, `StopFailure`, `SessionEnd`) plus `Answer`.
   - `delegate`: `task`, `start`, `step`, `text`, `answer`, `end`, `refused`, `stderr`, `stdout`, `raw`.
-  - `regia`: `started`, `rules`, `error`.
+  - `llm-reunion`: `started`, `rules`, `error`.
 - `session`: Claude Code session ID (matches `CLAUDE_CODE_SESSION_ID`).
 - `id`: delegation ID (on `delegate` events, except `refused`).
 
@@ -101,9 +101,9 @@ node delegate.mjs --choose --size medium
 {
   "started": "1730000000000-12345",
   "seq": 42,
-  "root": "/path/to/regia",
-  "dataDir": "/home/user/.regia",
-  "eventsFile": "/home/user/.regia/events.jsonl"
+  "root": "/path/to/llm-reunion",
+  "dataDir": "/home/user/.llm-reunion",
+  "eventsFile": "/home/user/.llm-reunion/events.jsonl"
 }
 ```
 

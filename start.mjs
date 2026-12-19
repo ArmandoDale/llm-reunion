@@ -1,4 +1,4 @@
-// Claude Code SessionStart hook: records session start and starts Regia if it is not running.
+// Claude Code SessionStart hook: records session start and starts LLM Reunion if it is not running.
 // Prints nothing to stdout: anything a SessionStart hook prints enters Claude's context.
 import http from 'node:http';
 import path from 'node:path';

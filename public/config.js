@@ -1,4 +1,4 @@
-// Regia configuration page (plain HTML/JS, no external dependencies).
+// LLM Reunion configuration page (plain HTML/JS, no external dependencies).
 const MODES = [
   { key: 'saver', title: 'saver', desc: 'Starts with the lightest, cheapest models.' },
   { key: 'balanced', title: 'balanced', desc: 'Balances cost, speed, and quality by task size.' },

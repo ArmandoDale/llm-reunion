@@ -45,7 +45,7 @@ describe('originAllowed', () => {
 
 describe('saveConfig', () => {
   it('saves a valid config, creates a backup of the previous one, and leaves no temp files', () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'regia-save-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'llm-reunion-save-'));
     try {
       const file = path.join(dir, 'config.json');
       const initial = clone();
@@ -73,7 +73,7 @@ describe('saveConfig', () => {
   });
 
   it('creates the directory and saves even when the initial file does not exist', () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'regia-new-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'llm-reunion-new-'));
     try {
       const file = path.join(dir, 'sub', 'config.json');
       const res = saveConfig(clone(), file);
@@ -86,7 +86,7 @@ describe('saveConfig', () => {
   });
 
   it('rejects an invalid config without modifying the file or creating a backup', () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'regia-inv-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'llm-reunion-inv-'));
     try {
       const file = path.join(dir, 'config.json');
       const initial = clone();

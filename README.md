@@ -1,11 +1,11 @@
-# Regia
+# LLM Reunion
+
+*Claude conducts, the other models play.*
 
 **Let Claude Code plan and review, and let other agents write the code.**
-Regia is a Claude Code plugin that delegates well-defined coding tasks to external agents —
+LLM Reunion is a Claude Code plugin that delegates well-defined coding tasks to external agents —
 Gemini (Hydrogen, Neon) through the Antigravity CLI `agy`, or Claude Sonnet in
 headless mode — and shows everything live in a panel next to the chat.
-
-*Regia* is Italian for a film's direction: Claude directs, the agents act.
 
 <!-- screenshot: docs/panel.png -->
 
@@ -23,7 +23,7 @@ headless mode — and shows everything live in a panel next to the chat.
 
 - [Claude Code](https://claude.com/claude-code) with plugin support
 - Node.js 24 or newer
-- Optional: the Antigravity CLI `agy`, signed in, for the Gemini engines. Without it Regia uses Claude engines only.
+- Optional: the Antigravity CLI `agy`, signed in, for the Gemini engines. Without it LLM Reunion uses Claude engines only.
 
 Developed and used on Windows 11; macOS and Linux should work but are less tested.
 
@@ -32,26 +32,26 @@ Developed and used on Windows 11; macOS and Linux should work but are less teste
 In Claude Code:
 
 ```
-/plugin marketplace add ArmandoDale/regia
-/plugin install regia@regia
+/plugin marketplace add ArmandoDale/llm-reunion
+/plugin install llm-reunion@llm-reunion
 ```
 
 Restart Claude Code. The local server starts by itself with the first session; the panel opens beside the chat
-(or type `/regia`).
+(or type `/llm-reunion`).
 
 ## Configure it in two minutes
 
 Ask Claude to run the guided setup:
 
 ```
-/regia:setup
+/llm-reunion:setup
 ```
 
 Claude asks at most five questions (which accounts, budget, when to delegate, folders that must never be
-delegated), writes `~/.regia/config.json` and `~/.regia/local.json`, validates them and shows which engine each
+delegated), writes `~/.llm-reunion/config.json` and `~/.llm-reunion/local.json`, validates them and shows which engine each
 task size goes to. Run it again whenever your needs change.
 
-Something not working? `/regia:doctor` checks Node, the data folder, the config, the server and the clients,
+Something not working? `/llm-reunion:doctor` checks Node, the data folder, the config, the server and the clients,
 and fixes what it can. Ready-made configs are in [`presets/`](presets/); the schema is
 [`config.schema.json`](config.schema.json).
 
@@ -67,7 +67,7 @@ Run `node delegate.mjs --help` for every option.
 
 ## Rules and configuration
 
-Everything lives in `~/.regia/` (move it with `REGIA_HOME`), outside the plugin, so updates keep it.
+Everything lives in `~/.llm-reunion/` (move it with `LLM_REUNION_HOME`), outside the plugin, so updates keep it.
 
 | What | Where | Values |
 |---|---|---|
@@ -84,15 +84,15 @@ Everything lives in `~/.regia/` (move it with `REGIA_HOME`), outside the plugin,
 
 ## Privacy
 
-- Regia runs only on your computer: the server listens on `127.0.0.1` and sends nothing anywhere.
-- The event log `~/.regia/events.jsonl` stores prompts, tool calls and agent answers **in plain text**.
+- LLM Reunion runs only on your computer: the server listens on `127.0.0.1` and sends nothing anywhere.
+- The event log `~/.llm-reunion/events.jsonl` stores prompts, tool calls and agent answers **in plain text**.
   Delete it whenever you like.
 - The agents themselves are the providers' clients (`agy`, `claude`): what you send them follows their terms.
 
 ## Terms of use
 
-Regia drives the official command-line clients with **your own accounts**. Check that the way you use them
-fits each provider's terms (Anthropic, Google). Regia does not share, pool or bypass accounts or limits.
+LLM Reunion drives the official command-line clients with **your own accounts**. Check that the way you use them
+fits each provider's terms (Anthropic, Google). LLM Reunion does not share, pool or bypass accounts or limits.
 
 ## Documentation
 
@@ -101,7 +101,7 @@ fits each provider's terms (Anthropic, Google). Regia does not share, pool or by
 - [Configuration](docs/configuration.md): every key, with recipes
 - [The panel](docs/panel.md)
 - [Troubleshooting](docs/troubleshooting.md)
-- [For AI assistants](docs/for-llms.md): a compact guide for the LLM that helps you set Regia up
+- [For AI assistants](docs/for-llms.md): a compact guide for the LLM that helps you set LLM Reunion up
 
 ## Development
 

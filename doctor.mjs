@@ -1,4 +1,4 @@
-// Regia installation self-check and config/local file validator.
+// LLM Reunion installation self-check and config/local file validator.
 //   node doctor.mjs
 //   node doctor.mjs --json
 //   node doctor.mjs --validate <file>
@@ -61,7 +61,7 @@ export function checkDataDir(dataDir = DATA_DIR) {
       id: 'data-dir',
       status: 'warn',
       message: `${dataDir} does not exist (will be created on first start)`,
-      fix: `start a Claude Code session with Regia, or create ${dataDir}`,
+      fix: `start a Claude Code session with LLM Reunion, or create ${dataDir}`,
     };
   }
   try {
@@ -70,7 +70,7 @@ export function checkDataDir(dataDir = DATA_DIR) {
         id: 'data-dir',
         status: 'fail',
         message: `${dataDir} exists but is not a directory`,
-        fix: `remove or rename ${dataDir}, or set REGIA_HOME to a directory`,
+        fix: `remove or rename ${dataDir}, or set LLM_REUNION_HOME to a directory`,
       };
     }
     const probe = path.join(dataDir, `.doctor-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}.tmp`);
@@ -82,7 +82,7 @@ export function checkDataDir(dataDir = DATA_DIR) {
       id: 'data-dir',
       status: 'fail',
       message: `${dataDir} is not writable (${e.message})`,
-      fix: `grant write permissions to ${dataDir} or set REGIA_HOME to a writable folder`,
+      fix: `grant write permissions to ${dataDir} or set LLM_REUNION_HOME to a writable folder`,
     };
   }
 }
@@ -162,7 +162,7 @@ export async function checkServer({ port = PORT, root = ROOT, fetchImpl = fetch,
   try {
     const res = await fetchImpl(url, { signal: AbortSignal.timeout(timeoutMs) });
     const body = (await res.text()).trim();
-    if (res.ok && body === 'regia') {
+    if (res.ok && body === 'llm-reunion') {
       return { id: 'server', status: 'ok', message: `running on http://127.0.0.1:${port}`, fix: null };
     }
     return {

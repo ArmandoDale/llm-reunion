@@ -1,6 +1,6 @@
 ---
 name: delegate
-description: Hands a piece of coding work to an external agent (Gemini Hydrogen/Neon through the Antigravity CLI `agy`, or Claude Sonnet in headless mode) with Regia's delegate.mjs, follows it in the Regia panel and reviews the result. Use it when the user asks to delegate or to have Gemini, Hydrogen or Neon write the code, and for every well-defined coding task when the Regia rules in the system prompt say "Mode: automatic".
+description: Hands a piece of coding work to an external agent (Gemini Hydrogen/Neon through the Antigravity CLI `agy`, or Claude Sonnet in headless mode) with LLM Reunion's delegate.mjs, follows it in the LLM Reunion panel and reviews the result. Use it when the user asks to delegate or to have Gemini, Hydrogen or Neon write the code, and for every well-defined coding task when the LLM Reunion rules in the system prompt say "Mode: automatic".
 ---
 
 # Delegating code
@@ -10,7 +10,7 @@ The final review is always yours: nothing is done until you have read it.
 
 ## The rules in force
 
-They are in the system prompt ("Regia: delegation rules in force…"), together with the path of
+They are in the system prompt ("LLM Reunion: delegation rules in force…"), together with the path of
 `delegate.mjs`. You can also read them with `curl -s "http://127.0.0.1:47900/rules?folder=<folder>"`.
 The user changes them at any time from the panel (click on thinks, runs, delegation) or from
 `http://127.0.0.1:47900/config.html`: read them again for every task.
@@ -20,7 +20,7 @@ The user changes them at any time from the panel (click on thinks, runs, delegat
 - **Thinker** `session`: you plan. An engine: have it write the plan with `--edit-mode plan`, then follow it.
 - **Executor** `auto`: pass `--size` and not `--model`. A fixed engine: do not pass `--model`.
   Pass `--model` only when the user asked for a specific agent.
-- **Excluded folders**: listed in `~/.regia/local.json`. `delegate.mjs` refuses them by itself
+- **Excluded folders**: listed in `~/.llm-reunion/local.json`. `delegate.mjs` refuses them by itself
   (exit code 3, an "excluded" row in the panel). Do not work around it: copying files elsewhere,
   pasting their code into the task text or changing `--folder` counts as delegating them. They can be
   delegated only if the user sets `"delegable": true` on that folder.
@@ -63,7 +63,7 @@ Before a long delegation check the quota: `curl -s http://127.0.0.1:47900/usage`
    node <delegate.mjs> --wait <id> --timeout 60
    ```
    It prints status, diffstat, new files, conversation id and the agent's answer. Meanwhile the user
-   sees the agent in the Regia panel.
+   sees the agent in the LLM Reunion panel.
 4. **Review**: `git diff` line by line, run the tests yourself, check it touched only the expected files.
 5. **Outcome**:
    - good → commit;

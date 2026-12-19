@@ -1,17 +1,17 @@
 ---
 name: setup
-description: Guided setup of Regia. Interviews the user about their accounts, budget, folders that must never be delegated and when to delegate, then writes and validates ~/.regia/config.json and ~/.regia/local.json and checks the installation. Use it right after installing Regia, when the user asks to configure, reconfigure or tune Regia, or when they want to change who thinks, who runs the code, or which folders are excluded.
+description: Guided setup of LLM Reunion. Interviews the user about their accounts, budget, folders that must never be delegated and when to delegate, then writes and validates ~/.llm-reunion/config.json and ~/.llm-reunion/local.json and checks the installation. Use it right after installing LLM Reunion, when the user asks to configure, reconfigure or tune LLM Reunion, or when they want to change who thinks, who runs the code, or which folders are excluded.
 ---
 
-# Regia setup
+# LLM Reunion setup
 
-You configure Regia for this user. Ask, then write, then check. Never guess an answer the user can give you.
+You configure LLM Reunion for this user. Ask, then write, then check. Never guess an answer the user can give you.
 
 ## Where things are
 
 - The plugin root is two folders above this skill's base directory (`<base>/../..`): it holds `doctor.mjs`,
   `delegate.mjs`, `config.schema.json`, `local.schema.json` and `presets/`.
-- The user's files are in the data folder: `~/.regia/` (or `$REGIA_HOME`). Run `node <root>/doctor.mjs --json`
+- The user's files are in the data folder: `~/.llm-reunion/` (or `$LLM_REUNION_HOME`). Run `node <root>/doctor.mjs --json`
   first: its `data-dir`, `config` and `local` checks say where the files are and whether they exist.
 - `docs/configuration.md` in the plugin root is the reference for every key.
 
@@ -25,7 +25,7 @@ server is up.
 
 Ask only what changes the config, with the recommended answer first:
 
-1. **Accounts.** Which do you want Regia to use: Claude only; Claude and Gemini through the Antigravity CLI
+1. **Accounts.** Which do you want LLM Reunion to use: Claude only; Claude and Gemini through the Antigravity CLI
    (`agy`, needs a Google AI plan); a second Claude account as well? (If `agy` is not installed, say so and
    suggest Claude only, or installing it first.)
 2. **Budget.** Save quota (`saver`), balance cost and quality (`balanced`, recommended), or always the strongest
@@ -66,12 +66,12 @@ If the user says "you choose", take the recommended answers and say which ones y
 ## 5. Tell the user
 
 Briefly: what you set (accounts, budget, delegation mode, excluded folders), which engine each task size goes to,
-how to change it later (click thinks, runs or delegation in the Regia panel; `http://127.0.0.1:47900/config.html`;
+how to change it later (click thinks, runs or delegation in the LLM Reunion panel; `http://127.0.0.1:47900/config.html`;
 or run this setup again), and anything still missing (for example: install `agy`, or sign in a second account
 with `CLAUDE_CONFIG_DIR=<dir> claude` and `/login`).
 
 ## Rules
 
 - Never add a folder to the delegable side unless the user said so explicitly.
-- Never put secrets (tokens, passwords) in these files: Regia does not need any.
+- Never put secrets (tokens, passwords) in these files: LLM Reunion does not need any.
 - Do not change files outside the data folder.

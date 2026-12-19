@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "local.schema.json",
-  "title": "Regia local folder rules",
-  "description": "Local per-folder delegation rules for Regia (~/.regia/local.json).",
+  "title": "LLM Reunion local folder rules",
+  "description": "Local per-folder delegation rules for LLM Reunion (~/.llm-reunion/local.json).",
   "type": "object",
   "required": ["folders"],
   "properties": {
@@ -13,7 +13,7 @@
     "folders": {
       "type": "array",
       "default": [],
-      "description": "List of folder rules controlling whether Regia may delegate work inside specific directories.",
+      "description": "List of folder rules controlling whether LLM Reunion may delegate work inside specific directories.",
       "examples": [
         [
           {

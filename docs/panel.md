@@ -1,11 +1,11 @@
 # Panel Reference
 
-The Regia side panel opens beside the Claude Code chat on session start (or when you type `/regia`). It is implemented in `hooks/register.tsx` and shows only the current session's delegations, with a summary of other sessions at the bottom.
+The LLM Reunion side panel opens beside the Claude Code chat on session start (or when you type `/llm-reunion`). It is implemented in `hooks/register.tsx` and shows only the current session's delegations, with a summary of other sessions at the bottom.
 
 ## Layout mock-up
 
 ```text
- REGIA · my-project                                  14:32
+ LLM REUNION · my-project                                  14:32
 
  thinks Claude · runs automatic · delegation automatic
  ✓ this folder can be delegated  ▸ who does what
@@ -32,7 +32,7 @@ Empty sections (`Waiting for you`, `Running`, `Done`, `Other sessions`) are hidd
 
 ### Header
 
-Displays `REGIA`, the current working folder basename (`· <folder>`), and the current `HH:MM` clock on the right.
+Displays `LLM REUNION`, the current working folder basename (`· <folder>`), and the current `HH:MM` clock on the right.
 
 ### Rules row
 
@@ -42,14 +42,14 @@ Shows the active delegation settings fetched from `GET /rules?folder=<cwd>` (ref
 - `runs <value>` — click to cycle `roles.executor` across `auto` (displayed as `automatic`) and each defined engine.
 - `delegation <value>` — click to cycle `delegation.mode` across `automatic` (green), `ask-first` (yellow), and `on-request` (yellow).
 
-Each click sends `PUT /rules`, saves `config.json`, and displays a toast (`Regia: <field> → <updated>`).
+Each click sends `PUT /rules`, saves `config.json`, and displays a toast (`LLM Reunion: <field> → <updated>`).
 
 Below the clicks, the folder verdict shows either:
 
 - `✓ this folder can be delegated`
 - `⊘ this folder is excluded from delegation`
 
-If the server cannot be reached, this block is replaced by `Rules unavailable: Regia server is stopped or needs a restart.`.
+If the server cannot be reached, this block is replaced by `Rules unavailable: LLM Reunion server is stopped or needs a restart.`.
 
 ### "who does what"
 

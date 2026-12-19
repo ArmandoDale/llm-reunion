@@ -2,14 +2,14 @@
 
 Start by running `node doctor.mjs` (currently being added) in the plugin directory to check Node.js, the server, configuration files, and installed clients.
 
-## Panel says `Rules unavailable: Regia server is stopped or needs a restart.`
+## Panel says `Rules unavailable: LLM Reunion server is stopped or needs a restart.`
 
 - **Cause**: `GET http://127.0.0.1:47900/rules` failed or returned a non-200 status. Either `server.mjs` is not running, an older server process is running without `/rules`, or `config.json` has invalid JSON.
 - **Fix**:
-  1. Check `curl -s http://127.0.0.1:47900/ping` (should return `regia`) and `curl -s http://127.0.0.1:47900/rules`.
+  1. Check `curl -s http://127.0.0.1:47900/ping` (should return `llm-reunion`) and `curl -s http://127.0.0.1:47900/rules`.
   2. If the server is stopped, start it with `node server.mjs` (or restart Claude Code so `SessionStart` runs `start.mjs`).
-  3. If an older instance is still running, stop that Node process and let Regia restart it.
-  4. If `/rules` returns HTTP 500, check `~/.regia/config.json` for JSON syntax errors.
+  3. If an older instance is still running, stop that Node process and let LLM Reunion restart it.
+  4. If `/rules` returns HTTP 500, check `~/.llm-reunion/config.json` for JSON syntax errors.
 
 ## Panel is empty (`Everyone is idle.` or missing delegations)
 
@@ -30,7 +30,7 @@ Start by running `node doctor.mjs` (currently being added) in the plugin directo
   - `roles.executor` is pinned to a Claude engine, or `policy.order[mode][size]` puts a Claude engine ahead of Gemini.
 - **Fix**:
   1. Run `node delegate.mjs --choose --size medium` to see the exact `reason` and `skipped` list.
-  2. Confirm `agy` is installed and signed in, or set `profiles.antigravity.executable` in `~/.regia/config.json`.
+  2. Confirm `agy` is installed and signed in, or set `profiles.antigravity.executable` in `~/.llm-reunion/config.json`.
   3. Check `GET http://127.0.0.1:47900/usage` and `roles.executor` / `policy.order` in [Configuration Reference](configuration.md).
 
 ## A delegation is `BLOCKED`
@@ -43,16 +43,16 @@ Start by running `node doctor.mjs` (currently being added) in the plugin directo
 
 ## Exit code 3
 
-- **Cause**: The `--folder` path (or one of its parent folders) is excluded in `~/.regia/local.json` (`"delegable": false` or `delegable` omitted). `delegate.mjs` refuses to start the agent and logs a `refused` event (shown as `excluded ⊘` in the panel).
-- **Fix**: Do not delegate work in that folder. If the user explicitly wants to allow that specific folder or a subfolder inside it, add an entry with `"delegable": true` in `~/.regia/local.json`. The most specific (longest) matching path wins. See [Configuration Reference](configuration.md#localjson-keys).
+- **Cause**: The `--folder` path (or one of its parent folders) is excluded in `~/.llm-reunion/local.json` (`"delegable": false` or `delegable` omitted). `delegate.mjs` refuses to start the agent and logs a `refused` event (shown as `excluded ⊘` in the panel).
+- **Fix**: Do not delegate work in that folder. If the user explicitly wants to allow that specific folder or a subfolder inside it, add an entry with `"delegable": true` in `~/.llm-reunion/local.json`. The most specific (longest) matching path wins. See [Configuration Reference](configuration.md#localjson-keys).
 
 ## Port 47900 is busy
 
-- **Cause**: Another process is already listening on `127.0.0.1:47900`. When `server.mjs` gets `EADDRINUSE`, it logs that Regia is already running and exits with code 0, so a non-Regia service on port 47900 silently prevents Regia's server from starting.
+- **Cause**: Another process is already listening on `127.0.0.1:47900`. When `server.mjs` gets `EADDRINUSE`, it logs that LLM Reunion is already running and exits with code 0, so a service that is not LLM Reunion on port 47900 silently prevents LLM Reunion's server from starting.
 - **Fix**:
-  1. Check `curl -s http://127.0.0.1:47900/ping`. If it does not return `regia`, another program owns the port.
+  1. Check `curl -s http://127.0.0.1:47900/ping`. If it does not return `llm-reunion`, another program owns the port.
   2. Stop or reconfigure the other program listening on port 47900, then restart Claude Code (or run `node server.mjs`).
-  3. `REGIA_PORT` changes the port for `server.mjs`, `start.mjs`, and `delegate.mjs`, but `hooks/hooks.json`, `hooks/register.tsx`, and `.claude-plugin/plugin.json` are currently bound to `127.0.0.1:47900`.
+  3. `LLM_REUNION_PORT` changes the port for `server.mjs`, `start.mjs`, and `delegate.mjs`, but `hooks/hooks.json`, `hooks/register.tsx`, and `.claude-plugin/plugin.json` are currently bound to `127.0.0.1:47900`.
 
 ## Another session's tasks appear in the panel
 

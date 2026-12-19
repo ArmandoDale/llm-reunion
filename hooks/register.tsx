@@ -1,6 +1,6 @@
-// Regia in the CLI: a side panel next to the chat showing the agents Claude delegates to.
-// Events come from the local Regia server (GET /history), which reads the log written by
-// delegate.mjs and Claude Code HTTP hooks. Limits come from Claude Code and Regia.
+// LLM Reunion in the CLI: a side panel next to the chat showing the agents Claude delegates to.
+// Events come from the local LLM Reunion server (GET /history), which reads the log written by
+// delegate.mjs and Claude Code HTTP hooks. Limits come from Claude Code and LLM Reunion.
 //
 // Each panel shows only its own session: Claude events carry `session` (hook session_id),
 // delegations carry it from delegate.mjs (CLAUDE_CODE_SESSION_ID).
@@ -10,7 +10,7 @@ import type { Register, EngineInterface, RenderChildren } from 'claude-code'
 
 import type { AgentView, ClaudeView, LimitView, OtherSessionView, RulesView, UiState, View } from '../types'
 
-const PANE = 'regia'
+const PANE = 'llm-reunion'
 const SERVER = 'http://127.0.0.1:47900'
 const USAGE = `${SERVER}/usage`
 const RULES = `${SERVER}/rules`
@@ -43,7 +43,7 @@ const EMPTY: View = {
   rules: null,
   now: 0,
 }
-const view = atom({ plugin: 'regia', key: 'view' } as const, EMPTY, { shape: 'view-1' })
+const view = atom({ plugin: 'llm-reunion', key: 'view' } as const, EMPTY, { shape: 'view-1' })
 
 const INITIAL_UI: UiState = {
   selected: '',
@@ -55,7 +55,7 @@ const INITIAL_UI: UiState = {
   rulesOpen: false,
   seen: [],
 }
-const ui = atom({ plugin: 'regia', key: 'ui' } as const, INITIAL_UI, { shape: 'ui-1' })
+const ui = atom({ plugin: 'llm-reunion', key: 'ui' } as const, INITIAL_UI, { shape: 'ui-1' })
 
 const YELLOW = '#ffcd75'
 const GREEN = '#a7f070'
@@ -381,8 +381,8 @@ function applyDelegation(ev: Record<string, any>, t: number) {
     // A delegation that delegate.mjs refused to start: the folder is excluded.
     const d = newDelegation(`ref:${t}:${String(ev.folder ?? '')}`, t, {
       session: ev.session,
-      agent: 'Regia',
-      family: 'regia',
+      agent: 'LLM Reunion',
+      family: 'llm-reunion',
       title: ev.title || `delegation in ${baseName(ev.folder)}`,
       text: ev.title || '',
       folder: ev.folder,
@@ -708,18 +708,18 @@ async function cycleRule($: EngineInterface, field: 'thinker' | 'executor' | 'mo
       body: JSON.stringify({ [field]: nextVal }),
     })
     if (!r.ok) {
-      void $.ui.toast(`Regia: not saved (${short(r.text, 60)})`)
+      void $.ui.toast(`LLM Reunion: not saved (${short(r.text, 60)})`)
       return
     }
   } catch {
-    void $.ui.toast('Regia: server unreachable')
+    void $.ui.toast('LLM Reunion: server unreachable')
     return
   }
   await readRules($)
   await update($, view, () => snapshot())
   if (rules) {
     const updated = field === 'mode' ? rules.mode : rules.labels[field]
-    void $.ui.toast(`Regia: ${field} → ${updated}`)
+    void $.ui.toast(`LLM Reunion: ${field} → ${updated}`)
   }
 }
 
@@ -732,7 +732,7 @@ function rulesText(r: RulesView): string {
     'on-request': 'delegate only when the user explicitly asks',
   }
   const lines = [
-    'Regia: active delegation rules (can change at any time, re-read before each task).',
+    'LLM Reunion: active delegation rules (can change at any time, re-read before each task).',
     `- Mode: ${r.mode}: ${modeDesc[r.mode] ?? r.mode}.`,
     r.thinker === 'session'
       ? '- Thinker: this session (you plan and review).'
@@ -749,7 +749,7 @@ function rulesText(r: RulesView): string {
     )
   }
   lines.push(
-    `- To delegate, follow the regia:delegate skill. The script is: node "${delegateScript}". It refuses excluded folders on its own.`,
+    `- To delegate, follow the llm-reunion:delegate skill. The script is: node "${delegateScript}". It refuses excluded folders on its own.`,
   )
   return lines.join('\n')
 }
@@ -848,8 +848,8 @@ async function runAction($: EngineInterface, args: string[], okTitle: string) {
 // ---- Plugin registration ---------------------------------------------------------------------
 export const register: Register = (on) => {
   on('session.start', async ($, e, next) => {
-    await $.command.register({ name: 'regia', description: 'Opens the Regia panel: agents, steps, quota and details' })
-    void $.ui.open({ id: PANE, title: 'Regia' })
+    await $.command.register({ name: 'llm-reunion', description: 'Opens the LLM Reunion panel: agents, steps, quota and details' })
+    void $.ui.open({ id: PANE, title: 'LLM Reunion' })
     myCwd = e.cwd
     delegateScript = `${$.plugin.root}/delegate.mjs`
     myFolder = baseName(e.cwd)
@@ -881,12 +881,12 @@ export const register: Register = (on) => {
   on('prompt.compose', async ($, e, next) => {
     const r = await next(e)
     if (!rules) return r
-    return { sections: [...r.sections, { id: 'regia:rules', text: rulesText(rules), scope: 'session' as const }] }
+    return { sections: [...r.sections, { id: 'llm-reunion:rules', text: rulesText(rules), scope: 'session' as const }] }
   })
 
-  on('command.run', { command: 'regia' }, async ($) => {
-    await $.ui.open({ id: PANE, title: 'Regia' })
-    return { text: `Regia panel opened. All sessions are visible at ${SERVER}` }
+  on('command.run', { command: 'llm-reunion' }, async ($) => {
+    await $.ui.open({ id: PANE, title: 'LLM Reunion' })
+    return { text: `LLM Reunion panel opened. All sessions are visible at ${SERVER}` }
   })
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
@@ -1222,7 +1222,7 @@ export const register: Register = (on) => {
         {/* Header */}
         {row(
           <Text>
-            <Text color={COLORS.claude} bold>REGIA</Text>
+            <Text color={COLORS.claude} bold>LLM REUNION</Text>
             {v.folder ? <Text dimColor> · {v.folder}</Text> : null}
           </Text>,
           <Text dimColor>{fmtHHMM(now)}</Text>,
@@ -1272,7 +1272,7 @@ export const register: Register = (on) => {
             {u.rulesOpen ? <Box flexDirection="column">{rulesLegend(v.rules)}</Box> : null}
           </Box>
         ) : (
-          <Text dimColor>Rules unavailable: Regia server is stopped or needs a restart.</Text>
+          <Text dimColor>Rules unavailable: LLM Reunion server is stopped or needs a restart.</Text>
         )}
 
         {nothingToDo ? (

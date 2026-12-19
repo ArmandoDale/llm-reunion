@@ -1,4 +1,4 @@
-// delegate.mjs: Claude delegates a task to an executor agent (agy or claude) and Regia logs every step.
+// delegate.mjs: Claude delegates a task to an executor agent (agy or claude) and LLM Reunion logs every step.
 //
 //   node <plugin>/delegate.mjs --size medium --folder <repo> --file TASK.md
 //   node <plugin>/delegate.mjs --model claude-sonnet --task "Explain module X"
@@ -72,7 +72,7 @@ const HELP = `Usage: node delegate.mjs [options]
   --folder       working folder for the agent                               (default: current directory)
   --file         file containing the task (e.g. TASK.md)
   --task         task text (alternative to --file)
-  --title        short title to display in Regia
+  --title        short title to display in LLM Reunion
   --name         agent name (default: Hydrogen-1, Hydrogen-2, ...)
   --edit-mode    accept-edits | plan                                        (default: accept-edits)
   --timeout      maximum minutes                                            (default: 30)
@@ -140,12 +140,12 @@ async function readUsageQuota() {
     const data = await res.json();
     if (!Array.isArray(data?.rows) || data.rows.length === 0) {
       const detail = data?.error ? ` (${data.error})` : '';
-      console.error(`[regia] /usage returned no quota${detail}: quota unknown, assuming all engines are available`);
+      console.error(`[llm-reunion] /usage returned no quota${detail}: quota unknown, assuming all engines are available`);
       return null;
     }
     return data.rows;
   } catch (e) {
-    console.error(`[regia] /usage server unreachable (${e.message}): quota unknown, assuming all engines are available`);
+    console.error(`[llm-reunion] /usage server unreachable (${e.message}): quota unknown, assuming all engines are available`);
     return null;
   }
 }
@@ -293,7 +293,7 @@ let autoChoice = null;
 let autoProfile = null;
 if (!fs.existsSync(folder) || !fs.statSync(folder).isDirectory()) { console.error(`folder does not exist: ${folder}`); process.exit(2); }
 
-// Excluded folders (local.json): delegation does not start and the refusal is logged in Regia.
+// Excluded folders (local.json): delegation does not start and the refusal is logged in LLM Reunion.
 let rule;
 try {
   rule = folderRule(folder, readLocal());
@@ -702,7 +702,7 @@ function launch(cmd, fallback) {
 
     const tok = result?.usage?.total_tokens;
     const lines = [
-      `[regia] ${name} · ${family.label}${effort ? ` (${effort})` : ''} · ${status} · ${fmtDuration(duration)}${tok ? ` · ${fmtTokens(tok)} tokens` : ''}`,
+      `[llm-reunion] ${name} · ${family.label}${effort ? ` (${effort})` : ''} · ${status} · ${fmtDuration(duration)}${tok ? ` · ${fmtTokens(tok)} tokens` : ''}`,
       `delegation: ${id}   conversation_id: ${conversation || '-'}`,
       '',
       '--- agent answer ---',
